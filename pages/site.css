@@ -30,7 +30,7 @@ button:disabled { opacity: .65; cursor: wait; }
 #viewer { display: block; width: 100%; height: max(42rem, 80vh); border: 1px solid #ccd7e2; border-radius: .5rem; background: #fff; }
 #status { font-weight: 650; }
 #details { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; }
-.guide { max-width: 59rem; }
+.guide { max-width: 59rem; overflow-wrap: anywhere; }
 .guide h2 { margin-top: 2.5rem; scroll-margin-top: 1rem; }
 .guide img { max-width: 100%; height: auto; }
 .guide pre { overflow: auto; padding: 1rem; background: #e7edf5; border-radius: .45rem; }
