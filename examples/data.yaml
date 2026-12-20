@@ -1,0 +1,45 @@
+people:
+  - id: person:mara
+    name: Mara Chen
+    born: 1988
+    works_for: org:atlas
+    home_city: place:portland
+  - id: person:noah
+    name: Noah Ortiz
+    born: 1991
+    works_for: org:atlas
+movies:
+  - id: movie:after-rain
+    name: After Rain
+    released: 2025
+    runtime_minutes: 104
+    studio: org:atlas
+    locations:
+      - place: place:portland
+        predicate: filmed_in
+        note: Riverfront scenes
+organizations:
+  - id: org:atlas
+    name: Atlas Films
+places:
+  - id: place:portland
+    name: Portland
+credits:
+  - subject: person:mara
+    object: movie:after-rain
+    role: The Cartographer
+    billing_order: 1
+  - subject: person:mara
+    object: movie:after-rain
+    role: Narrator
+    billing_order: 4
+  - subject: person:noah
+    object: movie:after-rain
+    role: The Musician
+    billing_order: 2
+screenings:
+  - id: screening:premiere
+    movie: movie:after-rain
+    venue: place:portland
+    host: org:atlas
+    screening_date: "2025-10-02"

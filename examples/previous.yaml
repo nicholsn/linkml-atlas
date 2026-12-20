@@ -1,0 +1,70 @@
+id: https://example.org/film/archive
+name: FilmArchive
+title: Fictional film archive
+version: "1.0"
+description: The first edition tracked awards before the archive began recording public screenings.
+prefixes:
+  film: https://example.org/film/
+  linkml: https://w3id.org/linkml/
+  person: https://example.org/person/
+  movie: https://example.org/movie/
+  org: https://example.org/organization/
+  place: https://example.org/place/
+default_prefix: film
+default_range: string
+imports:
+  - base
+
+classes:
+  GraphDocument:
+    tree_root: true
+    description: Collections of entities, acting credits and awards.
+    attributes:
+      people: {range: Person, multivalued: true, inlined_as_list: true}
+      movies: {range: Movie, multivalued: true, inlined_as_list: true}
+      organizations: {range: Organization, multivalued: true, inlined_as_list: true}
+      places: {range: Place, multivalued: true, inlined_as_list: true}
+      credits: {range: ActedIn, multivalued: true, inlined_as_list: true}
+      awards: {range: Award, multivalued: true, inlined_as_list: true}
+  Person:
+    is_a: Entity
+    description: A performer in the archive.
+    attributes:
+      born: {range: integer}
+      works_for: {range: Organization}
+      home_city: {range: Place}
+  Movie:
+    is_a: CreativeWork
+    description: A film in the archive.
+    attributes:
+      studio: {range: Organization}
+      awards: {range: Award, multivalued: true}
+      locations: {range: LocationUse, multivalued: true, inlined_as_list: true}
+  Award:
+    is_a: Entity
+    description: A prize received by a film.
+    attributes:
+      year: {range: integer}
+  ActedIn:
+    represents_relationship: true
+    description: One credited role. A performer can play multiple roles in the same film.
+    attributes:
+      subject: {range: Person, relational_role: SUBJECT, required: true}
+      object: {range: Movie, relational_role: OBJECT, required: true}
+      role: {range: string, required: true}
+      billing_order: {range: integer, minimum_value: 1}
+  LocationUse:
+    represents_relationship: true
+    description: The enclosing movie supplies the subject. The predicate describes how the film uses the place.
+    attributes:
+      place: {range: Place, relational_role: OBJECT, required: true}
+      predicate: {range: LocationPredicate, relational_role: PREDICATE, required: true}
+      note: {range: string}
+
+enums:
+  LocationPredicate:
+    permissible_values:
+      filmed_in:
+        description: A location where scenes were shot.
+      set_in:
+        description: A location depicted in the story.

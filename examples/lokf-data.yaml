@@ -1,0 +1,27 @@
+# Adapted from the LOKF Acme Knowledge Bundle by Nolan Nichols, © 2026.
+# https://github.com/nicholsn/lokf/tree/68d754cc39b206d7b3d06e1a2e197ea14f5386d9/examples/acme-knowledge
+# CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+# Extracts from index.md, datasets/events.md and tables/user-events.md.
+# This projection keeps two fields. The source hasPart link is represented
+# as a Relation with a new illustrative label to show a property on the edge.
+title: Acme Knowledge Bundle
+concepts:
+  - id: https://acme.example/knowledge/datasets/events
+    type: Dataset
+    title: Events
+    tags: [analytics, events]
+    relations:
+      - predicate: hasPart
+        target: https://acme.example/knowledge/tables/user-events
+        relation_label: User event table
+  - id: https://acme.example/knowledge/tables/user-events
+    type: Table
+    title: User Events
+    isPartOf:
+      - https://acme.example/knowledge/datasets/events
+    fields:
+      - name: event_id
+        datatype: string
+        is_key: true
+      - name: occurred_at
+        datatype: datetime

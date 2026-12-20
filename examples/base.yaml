@@ -1,0 +1,41 @@
+id: https://example.org/film/archive-base
+name: FilmArchiveBase
+title: Film archive vocabulary
+prefixes:
+  film: https://example.org/film/
+  linkml: https://w3id.org/linkml/
+default_prefix: film
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Named:
+    mixin: true
+    description: A display name shared by the records in the archive.
+    attributes:
+      name:
+        required: true
+  Entity:
+    abstract: true
+    mixins: [Named]
+    description: An identified person, place, organization or work.
+    attributes:
+      id:
+        identifier: true
+        range: uriorcurie
+        required: true
+  CreativeWork:
+    is_a: Entity
+    abstract: true
+    description: A work may enter the archive before its release year is known.
+    attributes:
+      released:
+        description: Year of first public release.
+        range: integer
+  Organization:
+    is_a: Entity
+    description: A production company or an organization that hosts a screening.
+  Place:
+    is_a: Entity
+    description: A geographic location referenced by people, films or screenings.

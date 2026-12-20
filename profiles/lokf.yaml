@@ -1,0 +1,49 @@
+schemaId: https://w3id.org/lokf/schema
+shortName: LOKF
+attribution: Linked Open Knowledge Format · Nolan Nichols · github.com/nicholsn/lokf · CC BY 4.0 · local schema snapshot.
+
+documents:
+  root: KnowledgeBundle
+  slot: concepts
+  titleSlot: title
+  fallbackTitle: Knowledge bundle
+  baseSlot: base_iri
+  externalSchemes: [http, https, urn]
+  label: Concept
+  plural: Concepts
+  descriptionSlot: description
+  bodySlot: body
+  bodyLabel: Document body · Markdown
+  hint: >-
+    Concepts follows links between documents and external targets.
+    All records includes the bundle, people, fields and evidence.
+
+labels:
+  - classes: [Generation, Verification, Revision, Refutation]
+    slots: [by, at]
+    detailSlot: at
+    detailFormat: date
+  - classes: [UsageWindow]
+    slots: [from, to]
+    format: date
+    join: " – "
+  - classes: [Attester, Executor, Exclusion]
+    slots: [resource]
+    format: basename
+
+communities:
+  containers: [Issue, KnowledgeBundle]
+  ignore: [covers, reported_in, isPartOf, hasPart, concepts]
+
+trace:
+  label: Trace dependencies
+  predicates: [dependsOn, derivedFrom]
+  flow: out
+  hops: 3
+
+inferred:
+  label: relatedTo
+  relationshipId: Concept.relatedTo
+  descriptions:
+    prose: LOKF inferred this link from a Markdown reference.
+    resource: LOKF inferred this link from a resource path.

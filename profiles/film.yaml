@@ -1,0 +1,14 @@
+# Use with examples/film.yaml and optionally examples/data.yaml.
+schemaId: https://example.org/film/archive
+shortName: Film archive
+focus: Movie
+layout: types
+labels:
+  - classes: [Movie]
+    slots: [name]
+    detailSlot: released
+trace:
+  label: Explore film credits
+  predicates: [ActedIn, works_for]
+  flow: both
+  hops: 2
