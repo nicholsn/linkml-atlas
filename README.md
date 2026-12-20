@@ -36,3 +36,9 @@ npm ci
 Open `gallery/index.html` for Biolink, NMDC, MIxS, and the LinkML metamodel. Open `acme.html` to explore the LOKF Acme Knowledge Bundle. The repository includes the source inputs and reference figures. The standalone HTML examples are generated locally. To run the checks alone, omit `--write-examples`.
 
 For CLI options, profiles, and export behavior, see the [Atlas guide](GUIDE.md). For gallery findings and model coverage, see the [schema evaluation](generalization.md). Third-party attributions and licenses are listed in [Sources and notices](GUIDE.md#sources-and-notices).
+
+## License
+
+Atlas software, tests, and build tooling are licensed under [Apache License 2.0](LICENSE). Original documentation, website copy, examples, and figures are licensed under [Creative Commons Attribution 4.0 International](LICENSE-CONTENT).
+
+Bundled dependencies and upstream schemas and data keep their original terms. See [NOTICE](NOTICE) and [Third-party notices](THIRD_PARTY_NOTICES.md). User-provided schemas and records retain their own terms when exported with Atlas.

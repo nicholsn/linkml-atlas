@@ -4,5 +4,6 @@
   "description": "Development dependencies for the LinkML Atlas viewer tests",
   "devDependencies": {
     "jsdom": "29.1.1"
-  }
+  },
+  "license": "Apache-2.0"
 }

@@ -383,7 +383,10 @@ Run `.venv/bin/python tools/gallery.py` with the same dependencies to check the 
 
 ## Sources and notices
 
+Atlas code is licensed under [Apache 2.0](LICENSE). Original Atlas documentation, website copy, fictional film materials, and original figures are licensed under [CC BY 4.0](LICENSE-CONTENT). See [NOTICE](NOTICE) for scope and [Third-party notices](THIRD_PARTY_NOTICES.md) for upstream dependencies, schemas, and data. Generated viewers include the Atlas and layout-engine notices. Any schema and data that you supply keep their own terms.
+
 The browser workspace uses [Pyodide 314.0.8](https://github.com/pyodide/pyodide/tree/314.0.8) under [MPL 2.0](https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE). It uses the bundled versions of PyYAML and Pydantic and projects schemas with LinkML Runtime 1.12.1.
+The published site includes the [browser package notices](https://www.nolan-nichols.com/linkml-atlas/open/runtime/PACKAGE-NOTICES.txt).
 
 The HTML includes [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.34.3 and [cytoscape-fcose](https://github.com/iVis-at-Bilkent/cytoscape.js-fcose) 2.2.0 with [dependency notices](vendor/CYTOSCAPE-LICENSES.md). The offline build uses a private seeded random stream for repeatable placement. To rebuild the bundled dependency, install the pinned packages listed in [tools/build-cytoscape.cjs](tools/build-cytoscape.cjs) in a separate directory, then run `node tools/build-cytoscape.cjs /path/to/that/directory`. Generating or viewing HTML needs no npm install.
 
