@@ -27,12 +27,42 @@ EXPORTS = (
     "share-preview.cjs acme-reviewed.html",
     "path-viewer.cjs acme-path.html",
 )
+PAGES_VIEWERS = {"demo.html", "acme.html", "acme-path.html"}
+PAGES_PROFILES = ("biolink", "nmdc", "mixs", "meta")
+
+
+def stage_pages(destination, build, viewers, references):
+    """Assemble the public site from the verified build and selected source files."""
+    destination.mkdir(parents=True, exist_ok=False)
+
+    def copy(source, name):
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+
+    for name in sorted(viewers):
+        if name in PAGES_VIEWERS or Path(name).parent == Path("gallery"):
+            copy(build / name, name)
+    for name in sorted(references):
+        if name.parent == Path("gallery"):
+            copy(build / name, name)
+    for name in ("examples/schemas/sources.json", *(f"profiles/{key}.yaml" for key in PAGES_PROFILES)):
+        copy(ROOT / name, name)
+    copy(ROOT / "pages" / "index.html", "index.html")
+
+    gallery = (ROOT / "gallery" / "index.html").read_text(encoding="utf-8")
+    for name in ("product-review.md", "generalization.md"):
+        gallery = gallery.replace(f'href="../{name}"',
+                                  f'href="https://github.com/nicholsn/linkml-atlas/blob/main/{name}"')
+    (destination / "gallery" / "index.html").write_text(gallery, encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write-examples", action="store_true",
                         help="Copy verified standalone HTML examples into the checkout.")
+    parser.add_argument("--pages-dir", type=Path,
+                        help="Stage the public site in a new directory after verification.")
     args = parser.parse_args()
     env = os.environ.copy()
     paths = [ROOT / "node_modules"]
@@ -85,6 +115,8 @@ def main():
         if args.write_examples:
             for name in sorted(viewers):
                 shutil.copy2(root / name, ROOT / name)
+        if args.pages_dir:
+            stage_pages(args.pages_dir, root, viewers, built)
 
 
 if __name__ == "__main__":
