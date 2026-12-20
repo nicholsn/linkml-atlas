@@ -1,0 +1,11 @@
+schemaId: https://w3id.org/nmdc/nmdc
+shortName: NMDC
+release: "11.27.0"
+attribution: National Microbiome Data Collaborative · nmdc-schema release 11.27.0 · source YAML version 0.0.0 · CC0
+focus: DataGeneration
+layout: fcose
+trace:
+  label: Follow inputs and outputs
+  predicates: [has_input, has_output]
+  flow: both
+  hops: 2

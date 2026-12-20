@@ -1,0 +1,30 @@
+schemaId: https://w3id.org/mixs
+shortName: MIxS
+attribution: Genomic Standards Consortium · MIxS 7.0.1 · CC0
+focus: MimsSoil
+layout: right
+comparisons:
+  - {label: MIMS vs MIGS bacteria, left: Mims, right: MigsBa}
+  - {label: MIGS bacteria vs eukaryote, left: MigsBa, right: MigsEu}
+  - {label: MIMS soil vs water, left: MimsSoil, right: MimsWater}
+matrices:
+  - label: All 13 MIxS checklists
+    classes:
+      - Mims
+      - MigsBa
+      - MigsEu
+      - MigsOrg
+      - MigsPl
+      - MigsVi
+      - Mimag
+      - Misag
+      - Miuvig
+      - MimarksC
+      - MimarksS
+      - MimsMisip
+      - MimarksCMisip
+trace:
+  label: Follow inherited fields
+  predicates: [is a, mixin]
+  flow: out
+  hops: 2

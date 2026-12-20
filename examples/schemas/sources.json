@@ -1,0 +1,56 @@
+{
+  "biolink": {
+    "release": "v4.6.0",
+    "repository": "biolink/biolink-model",
+    "source": "biolink-model.yaml",
+    "root": "biolink-model.yaml",
+    "sha256": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "attributes.yaml": "2fa47b8f70fd23f58a715010d4e59c983d124e1e7b975d1e5f461a803a841eb1",
+      "biolink-model.yaml": "ba9fddd4ceb3c009ade42c05270d1844534a70b450a45954ce94a85bbfe8e9d2"
+    }
+  },
+  "nmdc": {
+    "release": "v11.27.0",
+    "repository": "microbiomedata/nmdc-schema",
+    "source": "src/schema/nmdc.yaml",
+    "root": "nmdc.yaml",
+    "sha256": {
+      "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "annotation.yaml": "67397aa6208a8f9e405750fe9142570dcb69ea9abd4c40dc24e47b0ee561cc3a",
+      "attribute_values.yaml": "df7d570b6367c8f97a5f1a4e3fc1cfd0f5916ba5d1696f622eb7cd41190ebb3f",
+      "basic_classes.yaml": "077bb1de06bf45bba4cc85dfeb9ed6120b62a7805c903c571363764ff606e339",
+      "basic_slots.yaml": "03d11d5261ba6f2e27e863038678c20fbd49f0376e3e9d40208a9131f952bc47",
+      "core.yaml": "28c733ec27314a88e0c385dc463e66f4e9359ed6d77176da45db4e01d6ca44a5",
+      "external_identifiers.yaml": "23c69d4110e4fa82ccaf140a95fa49b13a181f478ab3b2968aede2f4360428a0",
+      "mixs.yaml": "ef63a42f173f665dfb4d9a59a77739e8ca19ad63118c32e2424a5087c5f295b3",
+      "nmdc.yaml": "139f833600be1276a564b50e0a79755e1dec941e79fc946b7d13c4401d393b6e",
+      "nmdc_types.yaml": "f0485ae5389dd3d71363fb44275ba5cc6f4634873f85599e10dedc049560e3c9",
+      "portal_enums.yaml": "f2a4fb846f9a9f950d2714526205e13fac1d8b7d602b5065fc08a948fef62174",
+      "portal_mixs_inspired.yaml": "c36fbe5fbb1f71a7a28de2a9ae3fe1f050a957aaa362a912b37cb7df2163a7b2",
+      "portal_sample_id.yaml": "ee0ebebb7a963a3f45ee0146b5391619417d170697923aacdca7053fd0efee58",
+      "portal_user_facility.yaml": "6cb1395446e81769b5564ed8b2cb7d1a2430758e25a781b971e4c23ddd436ea8",
+      "workflow_execution_activity.yaml": "37085a5903898bfc9902d1cc19cb83534643e59649adbd4c66f4b21b2a6f2705"
+    }
+  },
+  "mixs": {
+    "release": "v7.0.1",
+    "repository": "GenomicsStandardsConsortium/mixs",
+    "source": "src/mixs/schema/mixs.yaml",
+    "root": "mixs.yaml",
+    "sha256": {
+      "LICENSE": "6d489af6292662d9e36d34ce49423784984a5f6e41d7b58f49b01264df59fa03",
+      "mixs.yaml": "4e7755dc52227d1c9f1abe7ebe2852054bcf8085edf997d6b85c54e59968c329"
+    }
+  },
+  "meta": {
+    "release": "v1.12.0",
+    "repository": "linkml/linkml-model",
+    "source": "linkml_model/model/schema/meta.yaml",
+    "root": "meta.yaml",
+    "sha256": {
+      "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+      "meta.yaml": "581d8e739ceb049983d0db5d4008643a6ea6cc64f983228192fcb23db40d28e4"
+    }
+  }
+}

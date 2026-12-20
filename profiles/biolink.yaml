@@ -1,0 +1,10 @@
+schemaId: https://w3id.org/biolink/vocab/
+shortName: Biolink
+attribution: Biolink Model contributors · 4.6.0 · Apache 2.0 · github.com/biolink/biolink-model
+focus: gene to disease association
+layout: fcose
+trace:
+  label: Follow participants
+  predicates: [subject, object]
+  flow: out
+  hops: 1

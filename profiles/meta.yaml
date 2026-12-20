@@ -1,0 +1,11 @@
+schemaId: https://w3id.org/linkml/meta
+shortName: LinkML metamodel
+release: "1.12.0"
+attribution: LinkML contributors · linkml-model 1.12.0 · CC0
+focus: schema_definition
+layout: fcose
+trace:
+  label: Follow class definitions
+  predicates: [classes, slots, attributes, slot_usage]
+  flow: out
+  hops: 2
