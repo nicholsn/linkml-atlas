@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open local files · LinkML Atlas</title>
+  <link rel="stylesheet" href="../site.css">
+  <script src="open.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Atlas"><a href="../">LinkML Atlas</a><a href="../gallery/">Schema gallery</a><a href="../guide/">User guide</a></nav>
+  <main class="workspace">
+    <header>
+      <h1>Open local files</h1>
+      <p>Explore your LinkML schema and optional records. The page downloads the browser engine from this site. Your selected files are read in memory on your device and are never uploaded.</p>
+    </header>
+    <form>
+      <div class="file-grid">
+        <label>LinkML schema <span>Required · YAML or JSON</span>
+          <input name="schema" type="file" accept=".yaml,.yml,.json" required>
+        </label>
+        <label>Imported schemas <span>Optional · Choose YAML files referenced by relative imports in the same directory. Standard LinkML types are bundled.</span>
+          <input name="imports" type="file" accept=".yaml,.yml" multiple>
+        </label>
+        <label>Instance data <span>Optional · Select one YAML or JSON document that matches the schema's tree root.</span>
+          <input name="instances" type="file" accept=".yaml,.yml,.json">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit">Open in Atlas</button>
+        <button type="button" id="example" class="secondary">Try the film files</button>
+        <button type="reset" class="secondary">Clear workspace</button>
+      </div>
+    </form>
+    <p class="note">Use the <a href="../guide/#generate-your-own-figure">Python CLI</a> for remote imports, imports in nested directories, or files larger than 25 MB in total.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <pre id="details" hidden></pre>
+    <section id="result" hidden>
+      <div class="result-bar">
+        <h2>Atlas viewer</h2>
+        <a id="download" download="linkml-atlas.html">Download standalone HTML</a>
+      </div>
+      <p class="note">The downloaded HTML contains the schema and any records you opened. Use <strong>Views → Preview subgraph</strong> inside the viewer to prepare a smaller shareable excerpt.</p>
+      <iframe id="viewer" title="Interactive LinkML Atlas viewer" sandbox="allow-scripts allow-downloads"></iframe>
+    </section>
+  </main>
+</body>
+</html>

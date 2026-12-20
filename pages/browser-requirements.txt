@@ -1,0 +1,10 @@
+# Pure Python packages for the SchemaView/YAML projection. Pyodide supplies
+# compiled dependencies. The browser workspace does not use RDF serialization.
+linkml-runtime==1.12.1
+curies==0.15.11
+hbreader==0.9.1
+json-flattener==0.1.9
+jsonasobj2==1.0.4
+prefixcommons==0.1.12
+prefixmaps==0.2.6
+rdflib==7.6.0
