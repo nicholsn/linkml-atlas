@@ -1,6 +1,14 @@
 # LinkML Atlas guide
 
-[Build the examples](README.md#build-the-examples) before opening the standalone HTML files named in this guide.
+The [Atlas website](https://www.nolan-nichols.com/linkml-atlas/) hosts the public examples. To run them from a checkout, [build the examples](README.md#build-the-examples) before opening the standalone HTML files named in this guide.
+
+## Open your own files in the browser
+
+Open the [local-file workspace](https://www.nolan-nichols.com/linkml-atlas/open/) and select a LinkML schema in YAML or JSON. Select imported YAML files alongside it if they are referenced by relative imports in the same directory. Standard `linkml:types` and other bundled metamodel components are available. Add an optional YAML or JSON instance document matching the schema's `tree_root`, then choose **Open in Atlas**. Switch to **Instances** to see the records.
+
+The browser downloads a Pyodide runtime and runs the Atlas generator in a worker. The selected files are held in memory and are never uploaded. **Clear workspace** removes the viewer and any selected files from the page. Use the [Python CLI](#generate-your-own-figure) for remote imports, nested import directories, custom visualization profiles, or files over the workspace's 25 MB total limit.
+
+The embedded viewer does not retain saved views in browser storage. Use its view download controls or open the downloaded standalone file. A standalone download includes your entire input projection, including records outside the current view. To share a smaller excerpt, choose **Views → Preview subgraph**.
 
 [Read the December 16 product review](product-review.md) for the six persona walkthroughs, comparison with other tools, priorities and evidence behind this release.
 
@@ -374,6 +382,8 @@ node tests/cut-viewer.cjs
 Run `.venv/bin/python tools/gallery.py` with the same dependencies to check the pinned inputs, compare generic and profiled projections, regenerate the four explorers and SVGs, build the MIxS pair and matrix examples with their CSV and SVG exports, and run the [matrix](tests/class-matrix-data.cjs), [class rules](tests/class-rules.cjs), [geometry](tests/generalization.cjs) and [offline viewer](tests/generalization-viewer.cjs) checks. [The release manifest](examples/schemas/sources.json) records source paths and file checksums. The gallery uses the bundled release snapshots and local LinkML runtime imports.
 
 ## Sources and notices
+
+The browser workspace uses [Pyodide 314.0.8](https://github.com/pyodide/pyodide/tree/314.0.8) under [MPL 2.0](https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE). It uses the bundled versions of PyYAML and Pydantic and projects schemas with LinkML Runtime 1.12.1.
 
 The HTML includes [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.34.3 and [cytoscape-fcose](https://github.com/iVis-at-Bilkent/cytoscape.js-fcose) 2.2.0 with [dependency notices](vendor/CYTOSCAPE-LICENSES.md). The offline build uses a private seeded random stream for repeatable placement. To rebuild the bundled dependency, install the pinned packages listed in [tools/build-cytoscape.cjs](tools/build-cytoscape.cjs) in a separate directory, then run `node tools/build-cytoscape.cjs /path/to/that/directory`. Generating or viewing HTML needs no npm install.
 

@@ -27,12 +27,13 @@ EXPORTS = (
     "share-preview.cjs acme-reviewed.html",
     "path-viewer.cjs acme-path.html",
 )
-PAGES_VIEWERS = {"demo.html", "acme.html", "acme-path.html"}
 PAGES_PROFILES = ("biolink", "nmdc", "mixs", "meta")
 
 
 def stage_pages(destination, build, viewers, references):
     """Assemble the public site from the verified build and selected source files."""
+    from pages_guide import render_guide
+
     destination.mkdir(parents=True, exist_ok=False)
 
     def copy(source, name):
@@ -41,20 +42,30 @@ def stage_pages(destination, build, viewers, references):
         shutil.copyfile(source, target)
 
     for name in sorted(viewers):
-        if name in PAGES_VIEWERS or Path(name).parent == Path("gallery"):
-            copy(build / name, name)
+        copy(build / name, name)
     for name in sorted(references):
         if name.parent == Path("gallery"):
             copy(build / name, name)
     for name in ("examples/schemas/sources.json", *(f"profiles/{key}.yaml" for key in PAGES_PROFILES)):
         copy(ROOT / name, name)
-    copy(ROOT / "pages" / "index.html", "index.html")
+    for source in sorted((ROOT / "figures").glob("*.svg")):
+        copy(source, source.relative_to(ROOT))
+    for source, name in (("index.html", "index.html"), ("site.css", "site.css"),
+                         ("open.html", "open/index.html"), ("open.js", "open/open.js"),
+                         ("open-worker.js", "open/open-worker.js")):
+        copy(ROOT / "pages" / source, name)
 
     gallery = (ROOT / "gallery" / "index.html").read_text(encoding="utf-8")
+    gallery = gallery.replace("<strong>LinkML Atlas</strong>",
+                              '<strong><a href="../">LinkML Atlas</a></strong>')
+    gallery = gallery.replace('<a href="#results">Compare results ↓</a>',
+                              '<a href="../open/">Open files</a><a href="../guide/">User guide</a>'
+                              '<a href="#results">Compare results ↓</a>')
     for name in ("product-review.md", "generalization.md"):
         gallery = gallery.replace(f'href="../{name}"',
                                   f'href="https://github.com/nicholsn/linkml-atlas/blob/main/{name}"')
     (destination / "gallery" / "index.html").write_text(gallery, encoding="utf-8")
+    render_guide(ROOT, destination)
 
 
 def main():
