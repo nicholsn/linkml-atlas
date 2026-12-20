@@ -1,0 +1,36 @@
+#pathDialog{width:min(604px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 70px #12353636;padding:20px 24px;color:var(--ink)}
+#pathDialog::backdrop{background:#0e28354d}
+.pathBar,.pathActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pathBar h2{font-size:22px;letter-spacing:-.6px}
+.pathBar h2+button{font-size:22px;line-height:1;color:var(--muted);font-weight:400;padding:5px 8px}
+#pathScope{margin:4px 0 17px}
+.pathEnds{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;margin-bottom:12px}
+.pathEnds label,.pathBar strong{font-size:13px;font-weight:640}
+.pathEnds input{display:block;width:100%;padding:8px 10px;background:#fbfdfd;border:1px solid #bbcfce;border-radius:8px;margin:5px 0;text-overflow:ellipsis}
+.pathEnds small,#pathOptions small,#pathRules{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.pathEnds small{display:block;min-height:1.45em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pathSwap{margin-top:25px;align-self:start;font-size:19px;padding:5px 9px;color:var(--accent)}
+#pathOptions{max-height:24dvh;overflow:auto;overscroll-behavior:contain;padding:4px;margin:-5px 0 14px;border:1px solid #cadcd7;border-radius:9px;scrollbar-width:thin}
+#pathOptions>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:560;cursor:pointer;padding:7px 9px;overflow-wrap:anywhere;border-radius:6px}
+#pathOptions small{font-weight:420;max-width:60%;text-align:right}
+#pathOptions>div:hover{background:#f2f6f6}
+#pathOptions>[aria-selected=true]{color:var(--accent);background:var(--wash)}
+#pathRules{margin:6px 0 14px;max-height:5em;overflow:auto}
+#pathStatus{border-top:1px solid var(--line);padding:14px 0 5px;font-size:13px;font-weight:570;color:var(--accent)}
+#pathSteps{list-style:none;max-height:30dvh;overflow:auto;padding:0 4px;margin:3px 0 0;scrollbar-width:thin}
+#pathSteps li{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:8px;font-size:13px;overflow-wrap:anywhere;padding:8px 0}
+#pathSteps li+li{border-top:1px solid #edf2f1}
+#pathSteps span:last-child{text-align:right}
+#pathSteps strong,#pathSteps select{font-size:12px;color:#255d79;font-weight:590;background:#ecf4f8;padding:5px 8px;border-radius:6px;text-align:center}
+#pathSteps select{border-color:#a2bdca;width:100%;text-overflow:ellipsis}
+.pathActions{justify-content:flex-end;margin-top:12px}
+.pathActions button{padding:8px 15px}
+@media(max-width:515px){
+  #pathDialog{padding:16px}
+  .pathEnds{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .pathEnds div:last-child{grid-column:1}
+  #pathSwap{grid-column:2;grid-row:1/3;align-self:center;margin:0;transform:rotate(90deg)}
+  .pathBar .segment{width:100%}
+  .pathBar .segment button{flex:1;padding:6px 4px}
+  #pathSteps li{font-size:12px;gap:5px}
+}
