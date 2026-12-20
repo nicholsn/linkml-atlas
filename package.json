@@ -1,0 +1,8 @@
+{
+  "name": "linkml-atlas",
+  "private": true,
+  "description": "Development dependencies for the LinkML Atlas viewer tests",
+  "devDependencies": {
+    "jsdom": "29.1.1"
+  }
+}

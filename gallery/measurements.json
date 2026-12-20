@@ -1,0 +1,234 @@
+{
+  "biolink": {
+    "classes": 318,
+    "attributeUses": 10973,
+    "enums": 34,
+    "explicitValues": 343,
+    "references": 291,
+    "unbound": 328,
+    "distinctCaptions": 318,
+    "focus": "gene to disease association",
+    "opening": {
+      "nodes": 8,
+      "edges": 7,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "trace": {
+      "nodes": 3,
+      "edges": 2,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "layered": {
+      "nodes": 316,
+      "edges": 729,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "network": {
+      "nodes": 316,
+      "edges": 729,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communities": {
+      "nodes": 8,
+      "edges": 7,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communitiesFolded": {
+      "nodes": 1,
+      "edges": 0,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "types": {
+      "nodes": 8,
+      "edges": 7,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "typesFolded": {
+      "nodes": 5,
+      "edges": 4,
+      "overlaps": 0,
+      "obstructions": 0
+    }
+  },
+  "nmdc": {
+    "classes": 86,
+    "attributeUses": 1726,
+    "enums": 156,
+    "explicitValues": 1407,
+    "references": 488,
+    "unbound": 54,
+    "distinctCaptions": 86,
+    "focus": "DataGeneration",
+    "opening": {
+      "nodes": 11,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "trace": {
+      "nodes": 12,
+      "edges": 12,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "layered": {
+      "nodes": 85,
+      "edges": 554,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "network": {
+      "nodes": 85,
+      "edges": 554,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communities": {
+      "nodes": 11,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communitiesFolded": {
+      "nodes": 1,
+      "edges": 0,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "types": {
+      "nodes": 11,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "typesFolded": {
+      "nodes": 3,
+      "edges": 3,
+      "overlaps": 0,
+      "obstructions": 0
+    }
+  },
+  "mixs": {
+    "classes": 347,
+    "attributeUses": 40989,
+    "enums": 144,
+    "explicitValues": 966,
+    "references": 0,
+    "unbound": 0,
+    "distinctCaptions": 347,
+    "focus": "MimsSoil",
+    "opening": {
+      "nodes": 4,
+      "edges": 3,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "trace": {
+      "nodes": 5,
+      "edges": 4,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "layered": {
+      "nodes": 346,
+      "edges": 651,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "network": {
+      "nodes": 346,
+      "edges": 651,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communities": {
+      "nodes": 4,
+      "edges": 3,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communitiesFolded": {
+      "nodes": 1,
+      "edges": 0,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "types": {
+      "nodes": 4,
+      "edges": 3,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "typesFolded": {
+      "nodes": 3,
+      "edges": 3,
+      "overlaps": 0,
+      "obstructions": 0
+    }
+  },
+  "meta": {
+    "classes": 46,
+    "attributeUses": 1241,
+    "enums": 5,
+    "explicitValues": 22,
+    "references": 107,
+    "unbound": 10,
+    "distinctCaptions": 46,
+    "focus": "schema_definition",
+    "opening": {
+      "nodes": 10,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "trace": {
+      "nodes": 3,
+      "edges": 4,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "layered": {
+      "nodes": 46,
+      "edges": 173,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "network": {
+      "nodes": 46,
+      "edges": 173,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communities": {
+      "nodes": 10,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "communitiesFolded": {
+      "nodes": 1,
+      "edges": 0,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "types": {
+      "nodes": 10,
+      "edges": 10,
+      "overlaps": 0,
+      "obstructions": 0
+    },
+    "typesFolded": {
+      "nodes": 2,
+      "edges": 1,
+      "overlaps": 0,
+      "obstructions": 0
+    }
+  }
+}

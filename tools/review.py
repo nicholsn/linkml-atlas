@@ -1,0 +1,91 @@
+"""Rebuild the distributed examples in a temporary copy and check the results."""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+PRESETS = (
+    "--demo -o demo.html",
+    "--acme -o acme.html",
+    "--acme --layout radial -o acme-hubs.html",
+    "--acme --all-records --layout communities -o acme-network.html",
+    "--acme --flow outgoing --follow dependsOn --follow derivedFrom --hops 3 -o dependencies.html",
+    "--acme --start-alone -o branches.html",
+)
+EXPORTS = (
+    "viewer.cjs figures acme-lineage.html",
+    "network-viewer.cjs figures",
+    "group-viewer.cjs acme-groups.html figures",
+    "expandable-share.cjs acme-selective.html",
+    "visible-views.cjs acme-visible.html",
+    "share-preview.cjs acme-reviewed.html",
+    "path-viewer.cjs acme-path.html",
+)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-examples", action="store_true",
+                        help="Copy verified standalone HTML examples into the checkout.")
+    args = parser.parse_args()
+    env = os.environ.copy()
+    paths = [ROOT / "node_modules"]
+    paths.extend(Path(p).resolve() for p in env.get("NODE_PATH", "").split(os.pathsep) if p)
+    env["NODE_PATH"] = os.pathsep.join(map(str, paths))
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for folder in ("examples", "profiles", "tools", "tests", "vendor"):
+            shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
+        for pattern in ("*.py", "*.js", "*.css", "viewer.html"):
+            for source in ROOT.glob(pattern):
+                shutil.copy2(source, root / source.name)
+
+        def run(*args):
+            subprocess.run(args, check=True, cwd=root, env=env)
+
+        python = (sys.executable, "-B")
+        run(*python, "-m", "unittest", "discover", "-s", "tests")
+        for preset in PRESETS:
+            run(*python, "generate.py", *preset.split())
+        run(*python, "tools/gallery.py")
+        suites = {"class-rules.cjs", "class-matrix-data.cjs", "generalization.cjs", "generalization-viewer.cjs"}
+        for task in EXPORTS:
+            suite, *outputs = task.split()
+            run("node", "tests/" + suite, *outputs)
+            suites.add(suite)
+        for test in sorted((root / "tests").glob("*.cjs")):
+            if test.name not in suites:
+                run("node", str(test))
+
+        def artifacts(folder):
+            return {path.relative_to(folder) for pattern in (
+                "figures/*.svg", "gallery/*.svg", "gallery/*.csv", "gallery/measurements.json"
+            ) for path in folder.glob(pattern)}
+
+        built, expected = artifacts(root), artifacts(ROOT)
+        different = built ^ expected
+        different.update(path for path in built & expected if (ROOT / path).read_bytes() != (root / path).read_bytes())
+        viewers = {
+            path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for pattern in ("*.html", "gallery/*.html")
+            for path in root.glob(pattern) if path.name not in ("viewer.html", "index.html")
+        }
+        checksums = json.loads((ROOT / "tests" / "viewers.json").read_text())
+        different.update(Path(name) for name in viewers.keys() | checksums.keys()
+                         if viewers.get(name) != checksums.get(name))
+        if different:
+            sys.exit("Review build differs in " + ", ".join(map(str, sorted(different))))
+        print(f"Verified {len(built)} reference files and {len(viewers)} standalone viewer checksums.")
+        if args.write_examples:
+            for name in sorted(viewers):
+                shutil.copy2(root / name, ROOT / name)
+
+
+if __name__ == "__main__":
+    main()

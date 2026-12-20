@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema gallery · LinkML Atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142f3a;background:#f7f9f9;--muted:#516b76;--sea:#08685e;--rule:#d6e2e4}
+body{margin:0}
+main,nav{max-width:1330px;margin:auto;padding:0 5vw}
+header{background:white;border-bottom:1px solid var(--rule)}
+nav{display:flex;height:67px;align-items:center;gap:10px}
+nav strong{font-size:19px;letter-spacing:-.8px}
+nav span{border-left:1px solid var(--rule);padding-left:16px;margin-left:6px;color:var(--muted)}
+nav a{margin-left:auto}
+header svg{width:31px;height:31px;flex:none}
+a{color:var(--sea);text-decoration:none;font-size:14px;font-weight:600}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #3597a3;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,40px);line-height:1.16;letter-spacing:-1.5px;margin:32px 0 9px}
+p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 0 44px}
+article{display:grid;grid-template-columns:44% auto;background:white;border:1px solid var(--rule);border-radius:15px;overflow:hidden;box-shadow:0 2px 5px #213b4905}
+.picture{display:grid;align-items:center;position:relative;min-height:222px;background-color:#edf6f5;background-image:radial-gradient(#407b850f 1px, transparent 1px);background-size:12px 12px;border-right:1px solid var(--rule)}
+article:nth-child(2) .picture{background-color:#edf4fa}
+article:nth-child(3) .picture{background-color:#f3f1fc}
+article:nth-child(4) .picture{background-color:#fcf5e9}
+.picture img{width:100%;height:100%;object-fit:contain;position:absolute;padding:10px;transition:transform .2s ease-in-out}
+.picture:hover img{transform:scale(1.04)}
+article section{padding:23px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:24px;line-height:1.12;letter-spacing:-.75px}
+small{color:var(--muted);white-space:nowrap;font-size:12px;font-weight:550;letter-spacing:0}
+article p{font-size:14px;line-height:1.46}
+.count{font-variant-numeric:tabular-nums;font-size:12px;font-weight:550;letter-spacing:.02em;color:#52737d}
+.actions{margin-top:auto;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding-top:4px}
+article section p a{border-bottom:1px solid #95c9be}
+.open{background:#113e48;color:white;padding:8px 13px;border-radius:8px;font-size:13px}
+.open:hover{background:#0a665d;text-decoration:none}
+h3{font-size:24px;letter-spacing:-.7px;margin-bottom:10px}
+main>section{padding:28px 0 20px;border-top:1px solid var(--rule)}
+main>section p{max-width:870px;margin-bottom:18px}
+#results{padding-bottom:42px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+th,td{padding:12px;text-align:right;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto;margin-bottom:18px}
+.matrixPreview{display:block;overflow:auto;background:white;border:1px solid var(--rule);border-radius:13px;margin:10px 0 16px}
+.matrixPreview img{display:block;width:100%;min-width:890px}
+#checklists .actions{margin-bottom:24px}
+footer{display:flex;gap:20px;flex-wrap:wrap}
+@media(min-width:1420px){main,nav{padding:0 46px}}
+@media(max-width:1080px){article{grid-template-columns:1fr}.picture{min-height:185px;border:none;border-bottom:1px solid var(--rule)}article section{padding:18px}}
+@media(max-width:670px){.grid{grid-template-columns:1fr}nav span{display:none}header a{font-size:13px}nav{height:57px}}
+</style>
+</head>
+<body>
+<header><nav>
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#123d47"/><path d="M9 10 22 16 9 23Z" stroke="#8bdaca" stroke-width="1.7" fill="none"/><g fill="#d1fbec"><circle cx="9" cy="10" r="3.4"/><circle cx="9" cy="23" r="3.4"/><circle cx="22" cy="16" r="4"/></g></svg>
+<strong>LinkML Atlas</strong><span>Schema gallery</span><a href="#results">Compare results ↓</a>
+</nav></header>
+<main>
+<h1>Explore four LinkML schemas</h1>
+<p>Open a field to see its definition, choose <b>Find path</b> to connect two classes or <a href="mixs-overview.html">expand a group of MIxS checklists</a>.</p>
+<div class="grid">
+<article>
+<a class="picture" href="biolink.html" aria-label="Explore Biolink"><img src="biolink.svg" alt="Focused Biolink diagram"></a>
+<section>
+<h2>Biolink <small>v4.6.0</small></h2>
+<div class="count">318 classes · 729 links</div>
+<p>Inspect <a href="biolink.html#class=gene+to+disease+association&amp;field=predicate">predicate</a> on the gene–disease association. Compare its three choices with the ranges on other classes.</p>
+<div class="actions"><a class="open" href="biolink.html" aria-label="Open Biolink explorer">Open explorer &nbsp; →</a><a href="biolink.svg" aria-label="View Biolink SVG">SVG</a></div>
+</section></article>
+<article>
+<a class="picture" href="nmdc.html" aria-label="Explore NMDC"><img src="nmdc.svg" alt="Focused NMDC diagram"></a>
+<section>
+<h2>NMDC <small>v11.27.0</small></h2>
+<div class="count">86 classes · 554 links</div>
+<p>Explore inputs and outputs around <b>DataGeneration</b>. Or open <a href="nmdc.html#class=Biosample&amp;field=lat_lon">Biosample.lat_lon</a> and choose <b>Show only this link</b>.</p>
+<div class="actions"><a class="open" href="nmdc.html" aria-label="Open NMDC explorer">Open explorer &nbsp; →</a><a href="nmdc.svg" aria-label="View NMDC SVG">SVG</a></div>
+</section></article>
+<article>
+<a class="picture" href="mixs.html" aria-label="Explore MIxS"><img src="mixs.svg" alt="Focused MIxS diagram"></a>
+<section>
+<h2>MIxS <small>v7.0.1</small></h2>
+<div class="count">347 classes · 651 links</div>
+<p>Look up <a href="mixs.html#class=MimsSoil&amp;field=season">MimsSoil.season</a> and its four codes. In the inspector, use <b>Required only</b> to narrow 98 attributes to 12.</p>
+<div class="actions"><a class="open" href="mixs-overview.html">Open overview &nbsp; →</a><a href="mixs.html" aria-label="Open MIxS explorer">Explorer</a><a href="mixs.svg" aria-label="View MIxS SVG">SVG</a></div>
+</section></article>
+<article>
+<a class="picture" href="meta.html" aria-label="Explore LinkML metamodel"><img src="meta.svg" alt="Focused LinkML metamodel diagram"></a>
+<section>
+<h2>LinkML metamodel <small>v1.12.0</small></h2>
+<div class="count">46 classes · 173 links</div>
+<p>Start at <b>schema_definition</b> or inspect <a href="meta.html#class=array_expression&amp;field=maximum_number_dimensions">maximum_number_dimensions</a> to see how a field can accept alternative types.</p>
+<div class="actions"><a class="open" href="meta.html" aria-label="Open LinkML metamodel explorer">Open explorer &nbsp; →</a><a href="meta.svg" aria-label="View LinkML metamodel SVG">SVG</a></div>
+</section></article>
+</div>
+<section id="checklists">
+<h3>Compare MIxS checklists <small>v7.0.1</small></h3>
+<p>Start with <b>116 fields × 13 checklists</b> grouped into 11 rows and 6 columns. Select <b>28/40</b> to see how many entries are required, recommended, optional or absent. Use <b>+</b> to open one group or adjust the similarity sliders to change both trees.</p>
+<a class="matrixPreview" href="mixs-overview.html"><img src="mixs-overview.svg" alt="Open the MIxS overview with field groups at 50% similarity and checklist groups at 70%. Colored segments show the share of each status."></a>
+<div class="actions"><a class="open" href="mixs-overview.html">Explore grouped matrix &nbsp; →</a><a href="mixs-overview.svg">Overview SVG</a><a href="mixs-clustered.html">Expand all 116 rows</a></div>
+<p><b>MIGS bacteria and MIGS eukaryote</b> share 57 of 61 fields (93.4%). Switch to <b>Exact status</b> to count a match only when both checklists give a field the same status. The closest pair becomes <b>MigsOrg and MigsPl</b> with 49 of 54 fields (90.7%).</p>
+<div class="actions"><a class="open" href="mixs-clustered.html">Explore both trees &nbsp; →</a><a href="mixs-clustered-preview.svg">First 16 fields</a><a href="mixs-clustered.svg">Presence SVG</a><a href="mixs-clustered.csv" download>CSV ↓</a><a href="mixs-clustered-status.svg">Exact status SVG</a><a href="mixs-clustered-status.csv" download>CSV ↓</a></div>
+<p>Across 13 checklists, 27 of 116 attributes appear in every checklist and 10 are always required. These five fields show all four statuses. Select a filled cell in the interactive matrix to inspect its definition.</p>
+<a class="matrixPreview" href="mixs-matrix.html"><img src="mixs-matrix-preview.svg" alt="Open the full matrix. For num_replicons, MIGS bacteria requires it, MIGS virus recommends it and MIGS eukaryote makes it optional. The other ten checklists omit it."></a>
+<div class="actions"><a class="open" href="mixs-matrix.html">Open all 116 fields &nbsp; →</a><a href="mixs-matrix.svg">Full heatmap (SVG)</a><a href="mixs-matrix.csv" download>Matrix CSV ↓</a></div>
+<p>Choose a pair to explore the fields side by side. The last three counts divide the shared fields into changes in requirements, changes in recommendations alone and matching rules.</p>
+<div class="scroll"><table aria-label="MIxS class comparisons">
+<thead><tr><th>Class A / Class B</th><th>Shared</th><th>A only</th><th>B only</th><th>Constraints</th><th>Guidance only</th><th>Same rules</th><th>Export</th></tr></thead>
+<tbody>
+<tr><td><a href="mixs-comparison.html">MIMS / MIGS bacteria</a></td><td>44</td><td>2</td><td>15</td><td>4</td><td>11</td><td>29</td><td><a href="Mims-vs-MigsBa.csv" download aria-label="Download MIMS and MIGS bacteria CSV">CSV ↓</a></td></tr>
+<tr><td><a href="mixs.html#left=MigsBa&amp;right=MigsEu">MIGS bacteria / MIGS eukaryote</a></td><td>57</td><td>2</td><td>2</td><td>2</td><td>4</td><td>51</td><td><a href="MigsBa-vs-MigsEu.csv" download aria-label="Download MIGS bacteria and eukaryote CSV">CSV ↓</a></td></tr>
+<tr><td><a href="mixs.html#left=MimsSoil&amp;right=MimsWater">MIMS + Soil / MIMS + Water</a></td><td>50</td><td>48</td><td>75</td><td>1</td><td>0</td><td>49</td><td><a href="MimsSoil-vs-MimsWater.csv" download aria-label="Download MIMS soil and water CSV">CSV ↓</a></td></tr>
+</tbody></table></div>
+<p>Try <b>Constraints</b> on the third pair. Expand <b>elev</b> to see why the soil extension requires elevation and the water extension recommends it.</p>
+</section>
+<section id="results">
+<h3>What the diagrams cover</h3>
+<p>The profiles change the starting view and navigation. Disabling each profile produced the same classes, fields and relationships. These runs used schema definitions only.</p>
+<div class="scroll"><table>
+<thead><tr><th>Source release ↗</th><th>Classes</th><th>Overview nodes</th><th>Inheritance &amp; mixins</th><th>References</th><th>Unbound slots</th><th>Profile</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/biolink/biolink-model/releases/tag/v4.6.0">Biolink</a></td><td>318</td><td>316</td><td>438</td><td>291</td><td>328</td><td><a href="../profiles/biolink.yaml">YAML</a></td></tr>
+<tr><td><a href="https://github.com/microbiomedata/nmdc-schema/releases/tag/v11.27.0">NMDC</a></td><td>86</td><td>85</td><td>66</td><td>488</td><td>54</td><td><a href="../profiles/nmdc.yaml">YAML</a></td></tr>
+<tr><td><a href="https://github.com/GenomicsStandardsConsortium/mixs/releases/tag/v7.0.1">MIxS</a></td><td>347</td><td>346</td><td>651</td><td>0</td><td>0</td><td><a href="../profiles/mixs.yaml">YAML</a></td></tr>
+<tr><td><a href="https://github.com/linkml/linkml-model/releases/tag/v1.12.0">LinkML metamodel</a></td><td>46</td><td>46</td><td>66</td><td>107</td><td>10</td><td><a href="../profiles/meta.yaml">YAML</a></td></tr>
+</tbody></table></div>
+<p>Atlas omits collection-only wrappers from the overview. MIxS puts all 344 class references on one such wrapper. Find <b>MixsCompliantData</b> in search to browse those collections. Unbound slots have no effective use on any class.</p>
+<p>None of the 32 tested drawings had overlapping node or label boxes. Lines can still cross each other, and large overviews need zooming. Use the focused views to read individual relationships.</p>
+<footer><a href="../acme-path.html">Three-node Acme path</a><a href="../acme.html">Full Acme graph</a><a href="../product-review.md">Product review</a><a href="../generalization.md">Test notes</a><a href="measurements.json">Measurements</a><a href="../examples/schemas/sources.json">Source manifest</a></footer>
+</section>
+</main>
+</body></html>

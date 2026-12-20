@@ -1,0 +1,313 @@
+// Run the generated HTML offline. Only the browser's download handoff is intercepted.
+'use strict';
+const {JSDOM, VirtualConsole} = require('jsdom');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'demo.html'), 'utf8');
+const output = process.argv[2];
+if (output) fs.mkdirSync(output, {recursive:true});
+let file, filename;
+const errors=[];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e=>errors.push(e));
+vc.on('error', e=>errors.push(e));
+const dom = new JSDOM(html, {
+  runScripts:'dangerously', pretendToBeVisual:true, url:'https://atlas.invalid/',
+  virtualConsole:vc, beforeParse(w) {
+    w.URL.createObjectURL = f => {file=f;return 'blob:offline-test'};
+    w.URL.revokeObjectURL = ()=>{};
+    w.HTMLDialogElement.prototype.showModal??=function(){this.open=true};
+    w.HTMLDialogElement.prototype.close??=function(){this.open=false};
+    w.HTMLAnchorElement.prototype.click = function() {filename=this.download};
+    // Supply a deterministic diagram viewport. ELK still computes every layout.
+    for (const [pos,size] of [['clientWidth',940],['clientHeight',570]]) {
+      Object.defineProperty(w.HTMLElement.prototype,pos,{get(){return this.id==='surface'?size:0}});
+    }
+    w.SVGElement.prototype.setPointerCapture=()=>{};
+  }
+});
+const w=dom.window, d=w.document;
+const $=id=>d.getElementById(id);
+const find=css=>d.querySelector(css);
+const list=css=>[...d.querySelectorAll(css)];
+const node=id=>find('[data-node="'+id+'"]');
+const event=(name,args={})=>new w.MouseEvent(name,{bubbles:true,...args});
+async function ready(action=()=>{}) {
+  const last=$('diagram').dataset.ready;
+  action();
+  const deadline=Date.now()+10000;
+  while ($('diagram').dataset.ready===last) {
+    if(errors.length)throw errors[0];
+    if(Date.now()>deadline)throw Error('Graph did not load. '+$('loading').textContent);
+    await new Promise(done=>setTimeout(done,10));
+  }
+  assert(!$('export').disabled);
+  return list('[data-node]').length;
+}
+const click=id=>ready(()=>$(id).click());
+const set=(id,value)=>ready(()=>{$(id).value=value;$(id).dispatchEvent(new w.Event('change'))});
+const change=id=>ready(()=>find('[data-change="'+id+'"]').click());
+const search=q=>ready(()=>{
+  $('search').value=q;$('search').dispatchEvent(new w.Event('input'));
+  $('search').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter'}));
+});
+async function save(name,expected){
+  file=null;filename=null;
+  $('export').click();
+  assert.match(filename,/\.svg$/);
+  assert.match(file.type,/image\/svg\+xml/);
+  const xml=await new Promise((resolve,reject)=>{
+    const reader=new w.FileReader();
+    reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+    reader.readAsText(file);
+  });
+  const parsed=new w.DOMParser().parseFromString(xml,'image/svg+xml');
+  assert.equal(parsed.querySelector('parsererror'),null);
+  assert.equal(parsed.documentElement.nodeName,'svg');
+  assert(!parsed.querySelector('script, [tabindex], #map[transform], #mini, .faded'));
+  const [x,y,width,height] = parsed.documentElement.getAttribute('viewBox').split(' ').map(Number);
+  assert(width>0&&height>0);
+  for(const group of parsed.querySelectorAll('#map > g[transform]')) {
+    const [cx,cy]=group.getAttribute('transform').slice(10,-1).split(' ').map(Number);
+    for(const el of group.querySelectorAll('rect, circle')) {
+      const r=Number(el.getAttribute('r'));
+      const left=cx+(r?Number(el.getAttribute('cx'))-r:Number(el.getAttribute('x')));
+      const top=cy+(r?Number(el.getAttribute('cy'))-r:Number(el.getAttribute('y')));
+      const right=left+(r?r*2:Number(el.getAttribute('width')));
+      const bottom=top+(r?r*2:Number(el.getAttribute('height')));
+      assert(left>=x&&right<=x+width&&top>=y&&bottom<=y+height,'Clipped '+name+' '+el.outerHTML);
+    }
+  }
+  const labels=[...parsed.querySelectorAll('text')].map(t=>t.firstChild.textContent).join(' ');
+  for(const part of expected)assert(labels.includes(part),part+' missing from '+name);
+  if(output)fs.writeFileSync(path.join(output,name+'.svg'),xml);
+  console.log(name+': '+$('count').textContent+' / '+Math.ceil(width)+' × '+Math.ceil(height));
+}
+async function main(){
+  await ready();
+  assert.match($('inspector').textContent,/From Named/);
+  assert.match($('inspector').textContent,/released\*integer\s+\[1\]/);
+  await save('movie',['CreativeWork','Movie','released*','ActedIn','role · billing_order']);
+  const released=[...node('Movie').querySelectorAll('.inspectField')].find(el=>el.textContent.startsWith('released'));
+  released.dispatchEvent(event('click'));
+  assert($('fieldDialog').open&&$('fieldTitle').textContent.startsWith('released'));
+  $('closeField').click();
+  const before=node('Movie').getAttribute('transform');
+  node('Movie').dispatchEvent(event('pointerdown',{clientX:25,clientY:35}));
+  $('diagram').dispatchEvent(event('pointermove',{clientX:101,clientY:28}));
+  $('diagram').dispatchEvent(event('pointerup'));
+  const after=node('Movie').getAttribute('transform');
+  assert.notEqual(before,after);
+  assert.equal(w.localStorage.length,1);
+  await set('direction','DOWN');await set('spacing','80');
+  await set('direction','RIGHT');await set('spacing','24');
+  assert.equal(node('Movie').getAttribute('transform'),after);
+  await click('reset');
+  assert.equal(node('Movie').getAttribute('transform'),before);
+  assert.equal(w.localStorage.length,0);
+  await click('expand');
+  assert(node('ActedIn')&&node('LocationUse')&&node('Person')&&node('Place'));
+  await click('expand');
+  await click('instances');
+  await save('credits',['The Cartographer','Narrator','billing_order · 1','billing_order · 4','filmed_in','Mara Chen']);
+  const narrator=list('[data-edge][tabindex]').find(el=>el.textContent.includes('Narrator'));
+  narrator.dispatchEvent(event('click'));
+  assert.match($('inspector').textContent,/billing_order4/);
+  const count=$('count').textContent;
+  await click('values');assert.equal($('count').textContent,count);
+  assert(!$('diagram').textContent.includes('Narrator'));
+  await click('values');await click('types');
+  assert(find('[data-node="type:Movie"]'));
+  await click('types');await click('all');
+  assert.equal(list('[data-edge][tabindex]').filter(el=>el.getAttribute('aria-label').includes('screening:premiere')).length,3);
+  $('search').value='Narrator';$('search').dispatchEvent(new w.Event('input'));
+  await ready(()=>find('#results button').click());
+  assert.match($('inspector').textContent,/Narrator/);
+  await click('compare');
+  assert(node('Award'));
+  await search('Movie.released');
+  assert.equal(find('[data-change][aria-pressed="true"]').dataset.change,'Movie.released');
+  await change('Person.works_for');
+  assert.equal(list('[data-node]').length,2);
+  assert.match(find('[data-change="Person.works_for"]').textContent,/0\.\.1/);
+  await change('Movie.runtime_minutes');
+  assert(node('Movie').textContent.includes('runtime_minutes'));
+  await set('dataset','1');
+  const near=list('[data-node]').length;
+  await save('lokf-dataset',['Dataset','Concept','Table','distribution']);
+  await click('instances');
+  assert.match($('scope').textContent,/Events/);
+  assert.equal(await click('all'),32);
+  assert.equal($('count').textContent,'32 nodes · 43 links');
+  const metric='https://acme.example/knowledge/metrics/weekly-active-users';
+  node(metric).dispatchEvent(event('pointermove'));
+  assert(find('.faded'));
+  assert.match($('hovercard').textContent,/Weekly Active Users/);
+  await save('lokf-records',['hasPart','isPartOf','event_id','occurred_at','event_name','user_id','metric-defs','External reference']);
+  assert.equal(await search('Weekly Active Users'),15);
+  assert.equal($('count').textContent,'15 of 32 nodes · 16 of 43 links');
+  assert.match($('inspector').textContent,/CONCEPT LINKS|Concept links/);
+  assert.match(find('#inspector pre').textContent,/qualifying event/);
+  await save('acme-metric',['Weekly Active Users','measures','dependsOn','process:metrics-nightly','human:kliu@acme']);
+  assert.equal(await click('concepts'),6);
+  assert.equal($('count').textContent,'6 of 9 nodes · 7 of 13 links');
+  await save('acme-concepts',['Weekly Active Users','measures','dependsOn','Active User','derivedFrom','Analytics API']);
+  assert.equal(await click('two'),8);
+  assert.equal(await click('records'),32);
+  assert(!$('mini').hasAttribute('hidden'));
+  const pose=$('map').getAttribute('transform');
+  $('mini').dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight'}));
+  assert.notEqual(pose,$('map').getAttribute('transform'));
+  $('fit').click();assert($('mini').hasAttribute('hidden'));
+  assert.equal(await click('all'),32);
+  assert.equal(await click('one'),15);
+  assert.equal(await search('User Events'),10);
+  await save('acme-table',['User Events','event_id','occurred_at','event_name','user_id','isPartOf']);
+  assert.equal(await click('concepts'),5);
+  assert.equal(await search('event_id'),2);
+  assert.equal($('records').getAttribute('aria-pressed'),'true');
+  assert.equal(await click('concepts'),5);
+  assert.match($('scope').textContent,/User Events/);
+  assert.equal(await search('Run on BigQuery'),1);
+  assert.equal(await click('inferred'),2);
+  const inferred=find('[data-edge][aria-label^="Inferred"]');
+  inferred.dispatchEvent(event('click'));
+  assert.match($('inspector').textContent,/executor.resource/);
+  assert.match($('inspector').textContent,/run-on-bq.md/);
+  assert.equal(await click('all'),9);
+  assert.equal($('count').textContent,'9 nodes · 23 links');
+  assert.equal(await click('records'),32);
+  assert.equal($('count').textContent,'32 nodes · 53 links');
+  await click('inferred');
+  await click('schema');
+  const far=await click('two');
+  assert(far>near);
+  assert.equal($('center').hidden,false);
+  assert.match($('map').getAttribute('transform'),/scale\(1\)/);
+  $('fit').click();assert.doesNotMatch($('map').getAttribute('transform'),/scale\(1\)/);
+  const all=await click('all');
+  console.log('LOKF schema, one hop, two hops and overview: '+[near,far,all].join(', '));
+  assert(all>=far);
+  await click('compare');
+  assert.equal(list('[data-change]').length,9);
+  assert.equal(list('[data-node]').length,8);
+  assert.equal(list('[data-change$=".by"]').length,5);
+  await save('lokf-comparison',['superseded_by','license','type','at*','Verification','KnowledgeBundle','Parameter',
+    'Before · ParameterType [0..1]','After · string [1]','After · datetime [1]']);
+  assert.equal(await click('all'),all);
+  assert.equal(await click('affected'),8);
+  for(const id of ['KnowledgeBundle.license','Verification.at','Parameter.type']){
+    await change(id);
+    assert(node(id.split('.')[0]).textContent.includes(id.split('.')[1]));
+  }
+  await change('Concept.superseded_by');
+  assert.equal(list('[data-node]').length,1);
+  await save('lokf-change',['superseded_by','Concept']);
+  assert($('filterBtn').hidden);
+  await click('schema');await click('instances');
+  assert.equal(await search('Weekly Active Users'),15);
+  assert.equal(await click('two'),32);
+  $('filterBtn').click();
+  assert(!$('filters').hidden);
+  assert.equal(await click('lineage'),4);
+  assert.equal($('count').textContent,'4 of 32 nodes · 4 of 43 links');
+  assert.equal($('depth').value,'3');
+  assert($('all').hidden);
+  assert.deepEqual(list('#predicateList input').slice(0,2).map(n=>n.getAttribute('aria-label')),['dependsOn','derivedFrom']);
+  assert.equal(list('#predicateList input:checked').length,2);
+  $('doneFilters').click();
+  assert($('filters').hidden);
+  assert.equal(list('.pathstep').length,2);
+  const next=find('.pathstep + .pathstep button');
+  assert.match(next.textContent,/derivedFrom.*Weekly Active Users count → User Events/);
+  next.click();
+  assert.equal(find('#inspector h1').textContent,'derivedFrom');
+  list('#inspector button').find(b=>b.textContent==='Back to focus').click();
+  assert.equal(list('.pathstep').length,2);
+  await save('acme-dependencies',['dependsOn','derivedFrom','Weekly Active Users','User Events','Outgoing','3 hops']);
+  assert.equal(await click('one'),4);
+  assert.equal($('count').textContent,'4 of 32 nodes · 3 of 43 links');
+  assert.equal(await click('two'),4);
+  assert.equal($('count').textContent,'4 of 32 nodes · 4 of 43 links');
+  assert.equal(await set('depth','Infinity'),4);
+  // Capture a real interactive download from the multi-dataset viewer. The
+  // selected graph must remain live without bundling the film demo.
+  find('[aria-label="Visit User Events"]').click();
+  assert.equal(await ready(()=>find('[data-branch-label="fields"]').click()),8);
+  $('fit').click();
+  $('viewsBtn').click();
+  $('viewName').value='Weekly active users · Lineage';
+  $('viewName').dispatchEvent(new w.Event('input'));
+  $('downloadHtml').click();
+  assert.match(filename,/\.html$/);
+  assert.match(file.type,/text\/html/);
+  const copy=await new Promise((resolve,reject)=>{
+    const reader=new w.FileReader();
+    reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+    reader.readAsText(file);
+  });
+  const saved=new w.DOMParser().parseFromString(copy,'text/html');
+  assert.equal(JSON.parse(saved.getElementById('data').textContent).length,1);
+  const snapshot=JSON.parse(saved.getElementById('savedView').textContent);
+  assert.equal(snapshot.nodes.length,8);
+  assert.equal(snapshot.edges.length,8);
+  assert.equal(snapshot.state.hops,'reachable');
+  assert(!copy.includes('Fictional film archive'));
+  if(process.argv[3])fs.writeFileSync(process.argv[3],copy);
+  $('closeViews').click();
+  assert.equal(await click('resetBranches'),4);
+  $('filterBtn').click();
+  assert.equal(await ready(()=>find('[data-flow="in"]').click()),1);
+  assert(node(metric));
+  assert.match($('filterSummary').textContent,/No matching links/);
+  $('doneFilters').click();
+  assert.equal(await search('User Events'),3);
+  assert.equal($('depth').value,'Infinity');
+  assert.equal($('count').textContent,'3 of 32 nodes · 3 of 43 links');
+  await save('acme-impact',['dependsOn','derivedFrom','Weekly Active Users','User Events','Incoming','All reachable']);
+  await click('schema');
+  assert($('filterSummary').hidden);
+  assert.equal(await click('instances'),3);
+  assert.equal($('depth').value,'Infinity');
+  $('filterBtn').click();
+  assert.equal(await click('noPredicates'),1);
+  assert.match($('filterSummary').textContent,/Select a relationship/);
+  const findTypes=q=>{
+    $('findPredicate').value=q;$('findPredicate').dispatchEvent(new w.Event('input'));
+  };
+  findTypes('deriv');
+  assert.equal(list('.predicate').length,1);
+  assert.equal(await ready(()=>find('[aria-label="Only derivedFrom"]').click()),3);
+  assert.equal($('count').textContent,'3 of 32 nodes · 2 of 43 links');
+  findTypes('dep');
+  await ready(()=>find('#predicateList input[aria-label="dependsOn"]').click());
+  assert.equal($('count').textContent,'3 of 32 nodes · 3 of 43 links');
+  assert.equal(await click('resetFilters'),10);
+  assert.equal($('findPredicate').value,'');
+  assert(!$('all').hidden&&$('filterSummary').hidden);
+  assert.equal($('one').getAttribute('aria-pressed'),'true');
+  $('doneFilters').click();
+  await search('Weekly Active Users');
+  assert.equal(await click('solo'),1);
+  const anchorPose=node(metric).getAttribute('transform');
+  assert.equal(await ready(()=>find('#branchGuide button').click()),3);
+  find('button[aria-label="Visit Weekly Active Users count"]').click();
+  assert.equal(await ready(()=>find('button[data-branch-label="derivedFrom"]').click()),4);
+  find('button[aria-label="Visit User Events"]').click();
+  assert.equal(await ready(()=>find('button[data-branch-label="fields"]').click()),8);
+  assert.equal($('count').textContent,'8 of 32 nodes · 7 of 43 links');
+  await save('acme-branches',['Selected branches','dependsOn','derivedFrom','fields','event_id','occurred_at','event_name','user_id']);
+  assert.equal(await click('inferred'),8);
+  assert.equal($('count').textContent,'8 of 32 nodes · 7 of 53 links');
+  assert(await click('types')>8);
+  assert.equal(await click('types'),8);
+  assert.equal(node(metric).getAttribute('transform'),anchorPose);
+  assert.equal(await click('undoBranch'),4);
+  assert.equal(await click('resetBranches'),1);
+  assert.equal(node(metric).getAttribute('transform'),anchorPose);
+  assert(!errors.length,errors.join('\n'));
+  console.log('Viewer interaction and SVG checks passed.');
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close());
