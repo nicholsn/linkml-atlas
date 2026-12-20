@@ -1,0 +1,122 @@
+#pairPanel,#matrixPanel{display:flex;flex-direction:column;min-height:0;flex:1}
+#comparisonModes{display:flex;align-items:center;gap:2px;background:#edf3f4;padding:3px;border-radius:8px}
+#comparisonModes button{font-size:12px;padding:5px 10px;color:#526b76}
+#comparisonModes [aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #173c4826}
+#classComparison.withMatrix{width:min(1560px,97vw);height:95dvh;--inset:20px}
+#chooseMatrix,#matrixSVG{border-color:#cfddde;color:#1b5259}
+#chooseMatrix{gap:9px;max-width:28%;overflow:hidden}
+#chooseMatrix::after{content:'';width:6px;height:6px;border:solid #4b6870;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 1px;flex-shrink:0}
+#matrixPanel{font-variant-numeric:tabular-nums}
+.matrixTools,.matrixTools label,#matrixScopes,#matrixLegend,.matrixActions,#matrixPresets{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.matrixTools{padding:0 var(--inset) 11px;flex:none}
+#matrixScopes{gap:3px;flex:1}
+#matrixScopes button{color:#34535e;font-weight:560;font-size:12px;padding:6px 8px;gap:6px}
+#matrixScopes .total{background:#edf3f5;color:#315664;border-radius:5px;padding:1px 6px;font-weight:630}
+#matrixScopes [aria-pressed=true]{background:var(--ink);color:white}
+#matrixScopes [aria-pressed=true] .total{background:#ffffff29;color:white}
+#matrixSearch,#matrixClassSearch{background:#f9fbfb;border:1px solid #cfdbde;border-radius:7px;padding:8px 11px;font-size:13px}
+#matrixSearch{width:clamp(180px,18vw,310px)}
+.matrixTools select{padding:6px 8px;font-size:12px}
+.matrixFilters{padding-block:8px;background:#f7fafa;border-top:1px solid var(--line);color:#405e68}
+#matrixLegend{gap:3px}
+#matrixLegend button{font-size:12px;font-weight:520;padding:4px 7px;gap:6px}
+#matrixLegend strong{font-size:12px;color:#3e5965;font-weight:670}
+#matrixLegend [aria-pressed=true]{background:white;border-color:#559992;box-shadow:0 1px 3px #235a6814}
+.matrixKey,.matrixTile{background:var(--tile);color:var(--tileInk);font-size:11px;font-weight:650;border-radius:4px;text-align:center}
+.matrixKey{width:31px;line-height:20px}
+.matrixFilters label{font-size:12px;gap:8px}
+#matrixColumn{max-width:172px;text-overflow:ellipsis}
+#matrixClear{font-size:12px;color:var(--accent);padding:5px}
+#matrixCount{margin-left:auto;font-variant-numeric:tabular-nums}
+#matrixCount button{font-size:16px;line-height:1;padding:3px 8px;margin:0 4px;border-color:var(--line)}
+#matrixScroll{flex:1;min-height:185px;overscroll-behavior:contain;overflow:auto;scroll-padding:85px 0 5px 210px;border-block:1px solid var(--line)}
+#matrixScroll:focus-visible{outline-offset:-3px}
+#matrixTable{width:100%;table-layout:fixed;border-spacing:0;font-size:12px;line-height:1.2}
+#matrixTable th,#matrixTable td{padding:1.5px}
+#matrixTable th:first-child{width:206px;padding:0 10px 0 var(--inset);text-align:left;position:sticky;left:0;z-index:1;background:white;box-shadow:1px 0 0 #dde7e9}
+#matrixHeader th{position:sticky;top:0;background:white;z-index:2;border-bottom:1px solid #e1ebec}
+#matrixHeader th:first-child{z-index:3;vertical-align:bottom;padding-bottom:10px}
+#matrixHeader th:first-child strong{font-size:14px}
+#matrixHeader button{width:100%;flex-direction:column;gap:6px;align-items:stretch;padding:7px 1px;font-size:12px;white-space:normal;letter-spacing:-.25px;color:var(--ink)}
+#matrixHeader button:hover,#matrixHeader button[aria-pressed=true]{background:var(--wash);color:var(--a)}
+#matrixHeader button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--a)}
+#matrixHeader button:focus-visible,#matrixRows .matrixTile:focus-visible{outline-offset:-2px}
+.matrixName{display:block;align-content:end;line-height:1.12;overflow-wrap:anywhere;min-height:27px}
+.matrixBar{height:5px;border-radius:3px;overflow:hidden;display:flex;background:#ecf2f4}
+.matrixBar i{flex-basis:0}
+.matrixUseCount{font-size:11px;letter-spacing:0;color:#56707a;font-weight:500}
+#matrixTable th small{float:right;color:#657d86;font-weight:480;font-size:11px;line-height:17px}
+#matrixRows th strong{font-size:12px;font-weight:570;overflow-wrap:anywhere}
+#matrixRows th:first-child{border-bottom:1px solid #eef2f4}
+#matrixRows tr:first-child>*{padding-top:4px}
+#matrixRows td:last-child,#matrixHeader th:last-child{padding-right:6px}
+.matrixTile{display:block;width:100%;min-height:26px;line-height:26px;padding:0;border:0}
+#matrixRows button:hover{outline:2px solid #152f41;outline-offset:-2px;background:var(--tile)}
+#matrixRows tr:hover th,#matrixRows tr:focus-within th,#matrixRows td.matrixTarget{background:#e7f5f1;color:#054d46}
+#matrixRows td.matrixTarget{box-shadow:inset 2px 0 #78aaa4,inset -2px 0 #78aaa4;padding-inline:4px}
+#matrixRows tr:hover td{background-color:#dbebe9}
+#matrixHint,#matrixEmpty{font-size:12px;color:var(--muted);padding:10px var(--inset);overflow-wrap:anywhere}
+#matrixHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#matrixEmpty{text-align:center;padding-block:30px}
+#matrixPicker{color:inherit;border-radius:15px;padding:20px;width:min(490px,95vw);border:1px solid var(--line);box-shadow:0 16px 44px #152b4436}
+#matrixPicker[open]{display:flex;flex-direction:column;gap:11px;max-height:90dvh}
+#matrixPicker::backdrop{background:#1632435c}
+#matrixPicker h2{font-size:20px;letter-spacing:-.6px}
+#matrixPicker button{font-size:12px;padding:6px 9px}
+#matrixPresets button{white-space:normal}
+#matrixChoices{overflow:auto;overscroll-behavior:contain;min-height:80px;height:min(40vh,385px);border-block:1px solid var(--line);padding-block:5px}
+#matrixChoices label,.matrixActions label{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+#matrixPicker input[type=checkbox]{flex-shrink:0}
+#matrixChoices label{padding:8px;border-radius:5px}
+#matrixChoices label:hover{background:#edf5f5}
+#matrixChoices label:has(:checked){color:var(--accent);font-weight:580}
+#matrixChoices p{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+.matrixActions label{font-size:12px;margin-left:auto}
+#matrixSelectedCount{color:#425e69;margin-right:auto}
+#matrixApply{background:var(--ink);color:white}
+@media(max-width:1170px){
+  #matrixScopes{flex:auto;gap:2px}
+  #matrixScopes button{font-size:12px;padding:5px 6px;gap:4px}
+  #matrixSearch{flex:1}
+  #classComparison.withMatrix{--inset:13px}
+  #matrixColumn{max-width:139px}
+}
+@media(max-width:1030px){
+  #classComparison .pairBar{flex-wrap:wrap;gap:7px;padding-block:10px}
+  #classCompareHeading{font-size:18px;margin-right:auto}
+  #pairSchema{display:none}
+  #matrixScopes{flex-basis:100%}
+  .matrixTools{padding-bottom:7px;gap:5px}
+  #matrixLegend button{padding:3px 5px}
+  #classComparison .pairBar button{font-size:12px;padding:6px 8px}
+  #classComparison #closeComparison{font-size:22px}
+}
+@media(max-width:790px){
+  #classComparison[open]{overflow-y:auto}
+  #matrixPanel{min-height:490px}
+  #pairPanel{min-height:455px}
+  #chooseMatrix{order:3;max-width:none}
+  #comparePreset{max-width:50%}
+  #matrixSVG,#classCSV{order:4}
+  #matrixLegend{gap:2px}
+  .matrixKey{display:none}
+  #matrixLegend button{border-color:var(--line)}
+  #matrixHint{white-space:normal}
+  #matrixTable th:first-child{width:157px;padding-left:8px}
+  #matrixScroll{scroll-padding-left:160px}
+}
+@media(max-width:560px){
+  #classComparison.withMatrix{--inset:8px}
+  #comparisonModes{order:2}
+  #comparePreset{order:3;max-width:100%}
+  #pairPanel{min-height:575px}
+  #matrixPanel{min-height:535px}
+  #matrixLegend{gap:1px}
+  #matrixLegend button{font-size:11px;padding:4px 3px;gap:3px}
+  #matrixLegend strong{font-size:10px}
+  #classComparison .pairBar{gap:4px}
+  #matrixScopes button{font-size:11px}
+  #matrixCount{font-size:11px}
+  #matrixColumn{max-width:105px}
+  #chooseMatrix{white-space:normal}
+}

@@ -1,0 +1,89 @@
+#clusterTools{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;padding:6px var(--inset);font-size:12px;border-top:1px solid var(--line);color:#355962}
+#clusterTools strong{color:var(--ink);font-weight:630}
+#clusterTools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#clusterMetric,#clusterHelp{font-size:12px;padding:4px 8px}
+#clusterMetric:disabled{opacity:.65}
+#clusterExplanation{color:var(--muted);flex:1}
+#clusterHelp{margin-left:auto;color:var(--accent)}
+#matchingGroups{font-size:12px;padding:4px 9px;color:var(--accent);background:var(--wash)}
+#matchingGroups:hover{background:#ccece2}
+#matrixTable #matrixRows .located th{background:#e5f5ef;color:#0c655a;box-shadow:inset -4px 0 #249276}
+.sameFields{display:block;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:12px 14px;border:1px solid var(--line);width:100%;margin-top:10px;line-height:1.45}
+.sameFields strong{color:var(--accent);font-size:13px}
+.sameFields span,.sameFields small{display:block;margin-top:5px;font-size:12px;font-weight:450}
+.sameFields small{color:var(--muted)}
+#matrixTable{--treeWidth:136px;--labelWidth:206px;--fieldWidth:var(--labelWidth);--treeHeight:92px}
+#matrixTable.hasRowTree{--fieldWidth:calc(var(--labelWidth) + var(--treeWidth))}
+#matrixTable th:first-child{width:var(--fieldWidth)}
+#matrixScroll:has(.hasRowTree){scroll-padding-left:346px}
+#matrixScroll:has(.hasColumnTree){scroll-padding-top:175px}
+#matrixTable.hasRowTree #matrixHeader th:first-child,
+#matrixTable.hasRowTree #matrixRows th:first-child{padding-left:calc(var(--treeWidth) + 12px)}
+#matrixHeader th{z-index:3}
+#matrixHeader th:first-child{z-index:4}
+#matrixColumnTree th{position:sticky;top:0;background:white;z-index:3;padding-block:0;height:var(--treeHeight)}
+#matrixTable #clusterKey{z-index:4;padding:9px 11px 0 var(--inset);vertical-align:middle}
+#matrixTable #clusterKey small{float:none;font-size:11px;letter-spacing:.045em;text-transform:uppercase;font-weight:600;color:#526f78}
+#closestPair{display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:start;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:4px 7px;margin:3px 0 0 -7px;font-weight:560;color:#12645a;line-height:1.2;max-width:100%}
+#closestPair strong{font-size:19px;letter-spacing:-.5px;font-weight:680}
+#closestPair span{border-bottom:1px dotted #91b6b1;overflow-wrap:anywhere}
+#matrixTable.hasColumnTree #matrixHeader th{top:var(--treeHeight)}
+#matrixTable.hasColumnTree #matrixHeader button{padding-top:3px}
+#matrixTable.hasColumnTree .matrixName{min-height:23px}
+#matrixTable #columnTreeArea{padding:0}
+#columnDendrogram{display:block;height:var(--treeHeight);width:100%}
+#matrixTable.hasRowTree #matrixRows tr:first-child th{z-index:2;overflow:visible}
+#rowDendrogram{position:absolute;top:0;left:4px;width:var(--treeWidth);pointer-events:none;overflow:hidden}
+.treeScale{position:absolute;bottom:10px;left:9px;width:calc(var(--treeWidth) - 15px);display:flex;align-items:center;gap:5px;color:#66828a;font-weight:500;font-size:10px}
+.treeScale:before{content:'';height:1px;flex:1;background:#adc4c8;order:1}
+.treeScale span:last-child{order:2}
+#matrixTable g[data-merge]{pointer-events:visibleStroke;cursor:pointer;outline:none}
+#matrixTable .treeJoint{pointer-events:all}
+#matrixTable g[data-merge]:is(:hover,:focus-visible) path:first-of-type{stroke:#c36512;stroke-width:3}
+#matrixTable g[data-merge]:is(:hover,:focus-visible) .treeJoint{r:4.5px;fill:#ffc579;stroke:#a45612}
+#matrixTable #matrixRows .treeActive,#matrixTable #matrixHeader th.treeActive button{background:#fdf0d8;color:#704214}
+#clusterDetails{color:inherit;width:min(570px,94vw);border:1px solid var(--line);border-radius:15px;padding:20px 23px 23px;box-shadow:0 15px 55px #163b4933;max-height:86dvh;font-size:13px;overflow-wrap:anywhere}
+#clusterDetails::backdrop{background:#0e344251}
+.clusterHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}
+#clusterTitle{font-size:20px;letter-spacing:-.4px}
+#closeCluster{font-size:23px;font-weight:400;line-height:1;padding:3px 6px;color:var(--muted)}
+#clusterContent h3{font-size:13px;letter-spacing:0;margin:15px 0 5px}
+#clusterContent p{line-height:1.55;color:#415d66}
+.branchStats,.treeMembers{display:grid;gap:9px}
+.branchStats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.branchStats div{padding:8px 12px;background:#f1f6f6;border-radius:8px}
+.branchStats strong{display:block;font-size:20px;font-weight:650;color:#124f51}
+.branchStats span{font-size:12px;color:var(--muted)}
+.treeMembers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.treeMembers ul{list-style:none;padding:6px 12px;margin:0;border-radius:8px;background:#edf7f4;color:#105c51}
+.treeMembers ul+ul{background:#eef2fc;color:#465b91}
+.treeMembers li{padding:5px 0}
+.treeMembers li+li{border-top:1px solid #bdcfd34f}
+.treeMembers li strong{font-weight:590}
+.treeMembers li small{display:block;color:#526970;font-size:12px}
+.treeShared{font-size:12px}
+.clusterCompare{margin-top:14px}
+@media(max-width:995px){
+  #clusterExplanation{display:none}
+  #matrixTable{--treeWidth:100px;--labelWidth:165px}
+  #matrixScroll:has(.hasRowTree){scroll-padding-left:269px}
+}
+@media(max-width:790px){
+  #matrixTable{--treeHeight:72px;--treeWidth:73px;--labelWidth:137px}
+  #matrixPanel{min-height:620px}
+  #matrixTable #clusterKey{padding:4px 8px}
+  #closestPair{font-size:11px;gap:3px}
+  #closestPair strong{font-size:15px}
+  #clusterTools{gap:4px 9px}
+  #matrixScroll:has(.hasRowTree){scroll-padding-left:213px}
+  #matrixScroll:has(.hasColumnTree){min-height:270px}
+  #matrixTable.hasRowTree #matrixRows th:first-child small{display:none}
+  #matrixTable.hasRowTree #matrixHeader th:first-child small{display:none}
+  .treeScale{font-size:9px;gap:2px}
+}
+@media(max-width:500px){
+  #clusterTools strong{display:none}
+  #matrixPanel{min-height:675px}
+  #matrixTable{--treeWidth:62px;--labelWidth:110px}
+  .treeScale{display:none}
+}
