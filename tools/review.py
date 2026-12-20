@@ -99,6 +99,12 @@ def main():
             ) for path in folder.glob(pattern)}
 
         built, expected = artifacts(root), artifacts(ROOT)
+        if args.pages_dir and not args.write_examples:
+            # The site does not ship the standalone figure snapshots. Some
+            # force-directed figures differ across platforms despite passing
+            # the same geometry tests.
+            built = {path for path in built if path.parent == Path("gallery")}
+            expected = {path for path in expected if path.parent == Path("gallery")}
         different = built ^ expected
         different.update(path for path in built & expected if (ROOT / path).read_bytes() != (root / path).read_bytes())
         viewers = {
