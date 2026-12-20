@@ -158,6 +158,8 @@ def render(graphs, output, ir=None, schema_license=None):
                       ('ELK', 'vendor/elk.bundled.js'), ('LICENSE', 'vendor/ELK-LICENSE.md')]:
         src = (BASE/file).read_text()
         template = template.replace('@@'+key+'@@', html.escape(src) if key.endswith('LICENSE') else src)
+    for key, filename in (("ATLAS_LICENSE", "LICENSE"), ("ATLAS_NOTICE", "NOTICE")):
+        template = template.replace(f"@@{key}@@", html.escape((BASE / filename).read_text(encoding="utf-8")))
     if schema_license:
         notice = html.escape(Path(schema_license).read_text(encoding='utf-8'))
         template = template.replace('<template id="elk-license">', f'<template id="schema-license">{notice}</template>\n<template id="elk-license">', 1)

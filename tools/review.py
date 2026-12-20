@@ -74,6 +74,8 @@ def main():
                         help="Copy verified standalone HTML examples into the checkout.")
     parser.add_argument("--pages-dir", type=Path,
                         help="Stage the public site in a new directory after verification.")
+    parser.add_argument("--update-viewer-checksums", action="store_true",
+                        help="Record new HTML checksums after the tests and reference figure checks pass.")
     args = parser.parse_args()
     env = os.environ.copy()
     paths = [ROOT / "node_modules"]
@@ -83,7 +85,7 @@ def main():
         root = Path(tmp)
         for folder in ("examples", "profiles", "tools", "tests", "vendor"):
             shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        for pattern in ("*.py", "*.js", "*.css", "viewer.html"):
+        for pattern in ("*.py", "*.js", "*.css", "viewer.html", "LICENSE", "NOTICE"):
             for source in ROOT.glob(pattern):
                 shutil.copy2(source, root / source.name)
 
@@ -110,7 +112,7 @@ def main():
             ) for path in folder.glob(pattern)}
 
         built, expected = artifacts(root), artifacts(ROOT)
-        if args.pages_dir and not args.write_examples:
+        if args.pages_dir and not (args.write_examples or args.update_viewer_checksums):
             # The site does not ship the standalone figure snapshots. Some
             # force-directed figures differ across platforms despite passing
             # the same geometry tests.
@@ -123,12 +125,18 @@ def main():
             for pattern in ("*.html", "gallery/*.html")
             for path in root.glob(pattern) if path.name not in ("viewer.html", "index.html")
         }
-        checksums = json.loads((ROOT / "tests" / "viewers.json").read_text())
-        different.update(Path(name) for name in viewers.keys() | checksums.keys()
-                         if viewers.get(name) != checksums.get(name))
+        manifest = ROOT / "tests" / "viewers.json"
+        checksums = json.loads(manifest.read_text())
+        different.update(Path(name) for name in viewers.keys() ^ checksums.keys())
+        if not args.update_viewer_checksums:
+            different.update(Path(name) for name in viewers.keys() & checksums.keys()
+                             if viewers[name] != checksums[name])
         if different:
             sys.exit("Review build differs in " + ", ".join(map(str, sorted(different))))
-        print(f"Verified {len(built)} reference files and {len(viewers)} standalone viewer checksums.")
+        if args.update_viewer_checksums:
+            manifest.write_text(json.dumps(viewers, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        action = "Updated" if args.update_viewer_checksums else "Verified"
+        print(f"Verified {len(built)} reference files. {action} {len(viewers)} standalone viewer checksums.")
         if args.write_examples:
             for name in sorted(viewers):
                 shutil.copy2(root / name, ROOT / name)

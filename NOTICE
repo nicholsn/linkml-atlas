@@ -23,11 +23,5 @@ Standalone viewers also include elkjs 0.12.1 under EPL-2.0. Source:
 https://github.com/kieler/elkjs/tree/0.12.1
 The full EPL-2.0 license is included in the viewer.
 
-The LOKF schema snapshots and Acme Knowledge Bundle are by Nolan Nichols,
-licensed under CC BY 4.0. Atlas adapts the Acme records into JSON, adds an
-optional inferred link projection, and visualizes the schema and records.
-Source: https://github.com/nicholsn/lokf/tree/v0.12.0/examples/acme-knowledge
-Schema releases: https://github.com/nicholsn/lokf/releases
-
-For more attribution and the schema gallery's upstream sources, see
+For attribution and source links for the bundled examples and schema gallery, see
 https://github.com/nicholsn/linkml-atlas/blob/main/THIRD_PARTY_NOTICES.md.
