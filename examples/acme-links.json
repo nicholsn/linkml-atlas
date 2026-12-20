@@ -1,0 +1,82 @@
+[
+  {
+    "source": "https://acme.example/knowledge/computations/weekly-active-users-count",
+    "target": "https://acme.example/knowledge/references/skills/run-on-bq",
+    "document": "computations/weekly-active-users-count.md",
+    "origin": "resource",
+    "href": "/references/skills/run-on-bq.md",
+    "field": "executor.resource"
+  },
+  {
+    "source": "https://acme.example/knowledge/datasets/events",
+    "target": "https://acme.example/knowledge/tables/user-events",
+    "document": "datasets/events.md",
+    "origin": "prose",
+    "href": "/tables/user-events.md",
+    "text": "User Events"
+  },
+  {
+    "source": "https://acme.example/knowledge/glossary/active-user",
+    "target": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "document": "glossary/active-user.md",
+    "origin": "prose",
+    "href": "/metrics/weekly-active-users.md",
+    "text": "Weekly Active Users"
+  },
+  {
+    "source": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "target": "https://acme.example/knowledge/computations/weekly-active-users-count",
+    "document": "metrics/weekly-active-users.md",
+    "origin": "prose",
+    "href": "/computations/weekly-active-users-count.md",
+    "text": "sanctioned WAU computation"
+  },
+  {
+    "source": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "target": "https://acme.example/knowledge/glossary/active-user",
+    "document": "metrics/weekly-active-users.md",
+    "origin": "prose",
+    "href": "/glossary/active-user.md",
+    "text": "qualifying event"
+  },
+  {
+    "source": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "target": "https://acme.example/knowledge/tables/user-events",
+    "document": "metrics/weekly-active-users.md",
+    "origin": "prose",
+    "href": "/tables/user-events.md",
+    "text": "User Events"
+  },
+  {
+    "source": "https://acme.example/knowledge/playbooks/data-freshness-incident",
+    "target": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "document": "playbooks/data-freshness-incident.md",
+    "origin": "prose",
+    "href": "/metrics/weekly-active-users.md",
+    "text": "Weekly Active Users"
+  },
+  {
+    "source": "https://acme.example/knowledge/playbooks/data-freshness-incident",
+    "target": "https://acme.example/knowledge/tables/user-events",
+    "document": "playbooks/data-freshness-incident.md",
+    "origin": "prose",
+    "href": "/tables/user-events.md",
+    "text": "User Events"
+  },
+  {
+    "source": "https://acme.example/knowledge/services/analytics-api",
+    "target": "https://acme.example/knowledge/metrics/weekly-active-users",
+    "document": "services/analytics-api.md",
+    "origin": "prose",
+    "href": "/metrics/weekly-active-users.md",
+    "text": "Weekly Active Users"
+  },
+  {
+    "source": "https://acme.example/knowledge/tables/user-events",
+    "target": "https://acme.example/knowledge/datasets/events",
+    "document": "tables/user-events.md",
+    "origin": "prose",
+    "href": "/datasets/events.md",
+    "text": "Events dataset"
+  }
+]

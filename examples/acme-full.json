@@ -1,0 +1,288 @@
+{
+  "lokf_version": "0.3",
+  "okf_version": "0.3",
+  "base_iri": "https://acme.example/knowledge/",
+  "context": "https://w3id.org/lokf/context.jsonld",
+  "title": "Acme Knowledge Bundle",
+  "description": "Canonical, agent-readable knowledge for Acme's data and analytics org.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "publisher": {
+    "type": "Organization",
+    "id": "https://acme.example",
+    "name": "Acme Corp"
+  },
+  "concepts": [
+    {
+      "type": "AttestedComputation",
+      "id": "https://acme.example/knowledge/computations/weekly-active-users-count",
+      "title": "Weekly Active Users count",
+      "description": "The sanctioned computation of WAU for a trailing 7-day window ending on a given day.",
+      "tags": [
+        "growth",
+        "engagement"
+      ],
+      "runtime": "bigquery",
+      "parameters": [
+        {
+          "name": "week_end",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "executor": {
+        "resource": "/references/skills/run-on-bq.md",
+        "receipt": [
+          "job_id",
+          "executed_sql",
+          "result"
+        ]
+      },
+      "attester": {
+        "resource": "/references/attesters/sql_equality.py"
+      },
+      "generated": {
+        "by": "reference_agent/gemini-2.5-pro",
+        "at": "2026-06-28T14:00:00Z"
+      },
+      "verified": [
+        {
+          "by": "human:jsmith@acme",
+          "at": "2026-07-01T09:00:00Z"
+        }
+      ],
+      "status": "stable",
+      "stale_after": "2026-12-31T00:00:00Z",
+      "sources": [
+        {
+          "id": "metric-defs-rfc",
+          "resource": "https://wiki.acme.example/rfc/metric-defs",
+          "title": "Metric definitions RFC",
+          "author": "team:analytics",
+          "last_modified": "2026-05-12T00:00:00Z"
+        }
+      ],
+      "about": [
+        "https://acme.example/knowledge/glossary/active-user"
+      ],
+      "derivedFrom": [
+        "https://acme.example/knowledge/tables/user-events"
+      ],
+      "relatedTo": [
+        "https://acme.example/knowledge/metrics/weekly-active-users"
+      ],
+      "body": "# Computation\n\n```sql\nSELECT COUNT(DISTINCT user_id) AS wau\nFROM `acme.events.user_events`\nWHERE event_name IN UNNEST(@qualifying_events)\n  AND DATE(event_ts) BETWEEN DATE_SUB(@week_end, INTERVAL 6 DAY) AND @week_end\n```\n\nThe computation binds only the declared parameters; qualifying events are\nfixed by the metric definitions RFC.[^metric-defs-rfc] Backs the\n[Weekly Active Users](/metrics/weekly-active-users.md) metric.\n\n[^metric-defs-rfc]: Metric definitions RFC"
+    },
+    {
+      "type": "Dataset",
+      "id": "https://acme.example/knowledge/datasets/events",
+      "title": "Events",
+      "description": "All product analytics events across web and mobile.",
+      "resource": "https://console.cloud.google.com/bigquery?p=acme&d=events",
+      "tags": [
+        "analytics",
+        "events"
+      ],
+      "timestamp": "2026-06-28T00:00:00Z",
+      "hasPart": [
+        "https://acme.example/knowledge/tables/user-events"
+      ],
+      "body": "The events dataset contains the raw and modeled event tables, including\n[User Events](/tables/user-events.md)."
+    },
+    {
+      "type": "GlossaryTerm",
+      "id": "https://acme.example/knowledge/glossary/active-user",
+      "title": "Active User",
+      "definition": "A user who has performed at least one qualifying event in the period of interest.",
+      "abbreviation": "AU",
+      "tags": [
+        "glossary"
+      ],
+      "generated": {
+        "by": "reference_agent/gemini-2.5-pro",
+        "at": "2026-03-01T00:00:00Z"
+      },
+      "verified": [
+        {
+          "by": "process:metrics-nightly",
+          "at": "2026-07-02T02:00:00Z"
+        }
+      ],
+      "definedBy": [
+        "https://wiki.acme.example/rfc/metric-defs"
+      ],
+      "body": "# Definition\n\nAn **active user** is any `user_id` that produced at least one *qualifying event*\nduring the period under consideration. Used by the\n[Weekly Active Users](/metrics/weekly-active-users.md) metric."
+    },
+    {
+      "type": "Metric",
+      "id": "https://acme.example/knowledge/metrics/weekly-active-users",
+      "title": "Weekly Active Users",
+      "description": "Distinct users with at least one qualifying event in a trailing 7-day window.",
+      "unit": "users",
+      "formula": "COUNT(DISTINCT user_id) over trailing 7 days WHERE event_name IN qualifying_events",
+      "resource": "https://looker.acme.example/looks/wau",
+      "tags": [
+        "growth",
+        "engagement",
+        "north-star"
+      ],
+      "created": "2026-01-15T09:00:00Z",
+      "version": "2.1",
+      "generated": {
+        "by": "human:jsmith@acme",
+        "at": "2026-06-30T12:00:00Z"
+      },
+      "verified": [
+        {
+          "by": "human:kliu@acme",
+          "at": "2026-07-01T16:00:00Z"
+        },
+        {
+          "by": "process:metrics-nightly",
+          "at": "2026-07-02T02:00:00Z"
+        }
+      ],
+      "status": "stable",
+      "stale_after": "2026-12-31T00:00:00Z",
+      "author": [
+        {
+          "type": "Person",
+          "id": "https://acme.example/people/jsmith",
+          "name": "Jordan Smith",
+          "email": "jsmith@acme.example"
+        }
+      ],
+      "measures": [
+        "https://acme.example/knowledge/glossary/active-user"
+      ],
+      "derivedFrom": [
+        "https://acme.example/knowledge/tables/user-events"
+      ],
+      "dependsOn": [
+        "https://acme.example/knowledge/glossary/active-user",
+        "https://acme.example/knowledge/computations/weekly-active-users-count"
+      ],
+      "sources": [
+        {
+          "id": "metric-defs-rfc",
+          "resource": "https://wiki.acme.example/rfc/metric-defs",
+          "title": "Metric definitions RFC",
+          "author": "team:analytics",
+          "last_modified": "2026-05-12T00:00:00Z"
+        },
+        {
+          "id": "wau-look",
+          "resource": "https://looker.acme.example/looks/wau",
+          "title": "WAU Look (production dashboard)",
+          "author": "team:analytics",
+          "usage_count": 3200
+        }
+      ],
+      "exclusions": [
+        {
+          "resource": "https://looker.acme.example/looks/wau-staging",
+          "reason": "a staging copy of the WAU Look, rebuilt nightly from sampled data",
+          "by": "human:jsmith@acme"
+        }
+      ],
+      "usage_window": {
+        "from": "2026-06-01T00:00:00Z",
+        "to": "2026-06-30T00:00:00Z"
+      },
+      "body": "# Definition\n\n**Weekly Active Users (WAU)** is the count of distinct `user_id`s that produced at\nleast one [qualifying event](/glossary/active-user.md) during the trailing 7-day\nwindow, computed from [User Events](/tables/user-events.md) by the\n[sanctioned WAU computation](/computations/weekly-active-users-count.md).[^metric-defs-rfc]\n\n# Notes\n\n- The window is rolling, not calendar-aligned.\n- Internal test accounts are excluded.\n- The production figure is served by the WAU Look.[^wau-look]\n\n[^metric-defs-rfc]: Metric definitions RFC\n[^wau-look]: WAU Look (production dashboard)"
+    },
+    {
+      "type": "Playbook",
+      "id": "https://acme.example/knowledge/playbooks/data-freshness-incident",
+      "title": "Data freshness incident response",
+      "description": "Triage steps when the events pipeline lags its freshness SLA.",
+      "genre": "how-to",
+      "tags": [
+        "oncall",
+        "incident"
+      ],
+      "timestamp": "2026-05-10T00:00:00Z",
+      "about": [
+        "https://acme.example/knowledge/tables/user-events"
+      ],
+      "references": [
+        "https://acme.example/knowledge/metrics/weekly-active-users"
+      ],
+      "body": "# Trigger\n\nA freshness alert fires when [User Events](/tables/user-events.md) lags more than\n30 minutes behind its SLA.\n\n# Steps\n\n1. Check the ingestion job dashboard.\n2. Confirm whether [Weekly Active Users](/metrics/weekly-active-users.md) is affected.\n3. Escalate to the data platform on-call if lag exceeds 2 hours."
+    },
+    {
+      "type": "Reference",
+      "id": "https://acme.example/knowledge/references/skills/run-on-bq",
+      "title": "Run on BigQuery",
+      "description": "Executor instructions for running an attested computation on BigQuery and returning its receipt.",
+      "tags": [
+        "executor",
+        "bigquery"
+      ],
+      "body": "# Steps\n\n1. Bind the declared `parameters` into the computation as BigQuery named\n   parameters (`@week_end`); supply values only — never edit the SQL.\n2. Submit the job with `bq query --parameter` (or the BigQuery API) under the\n   caller's credentials.\n3. Return the receipt fields the contract declares: `job_id`, the\n   `executed_sql` BigQuery reports for that job, and the `result` rows."
+    },
+    {
+      "type": "Service",
+      "id": "https://acme.example/knowledge/services/analytics-api",
+      "title": "Analytics API",
+      "description": "REST API for querying aggregated product metrics.",
+      "endpoint": "https://api.acme.example/v2/analytics",
+      "http_method": "GET",
+      "documentation": "https://developers.acme.example/analytics",
+      "tags": [
+        "api",
+        "analytics"
+      ],
+      "timestamp": "2026-06-01T00:00:00Z",
+      "verified": [
+        {
+          "by": "process:api-contract-tests",
+          "at": "2026-06-02T04:00:00Z"
+        }
+      ],
+      "stale_after": "2026-07-01T00:00:00Z",
+      "about": [
+        "https://acme.example/knowledge/metrics/weekly-active-users"
+      ],
+      "body": "# Overview\n\nThe Analytics API returns aggregated values for metrics such as\n[Weekly Active Users](/metrics/weekly-active-users.md)."
+    },
+    {
+      "type": "Table",
+      "id": "https://acme.example/knowledge/tables/user-events",
+      "title": "User Events",
+      "description": "One row per product event emitted by a user.",
+      "resource": "https://console.cloud.google.com/bigquery?p=acme&d=events&t=user_events",
+      "tags": [
+        "analytics",
+        "events"
+      ],
+      "timestamp": "2026-06-28T00:00:00Z",
+      "isPartOf": [
+        "https://acme.example/knowledge/datasets/events"
+      ],
+      "fields": [
+        {
+          "name": "event_id",
+          "datatype": "string",
+          "description": "Globally unique event identifier.",
+          "is_key": true
+        },
+        {
+          "name": "user_id",
+          "datatype": "string",
+          "description": "The user who produced the event."
+        },
+        {
+          "name": "event_name",
+          "datatype": "string",
+          "description": "The type of event (e.g. page_view, purchase)."
+        },
+        {
+          "name": "occurred_at",
+          "datatype": "datetime",
+          "description": "When the event occurred."
+        }
+      ],
+      "body": "# Schema\n\n| Column        | Type      | Description                          |\n|---------------|-----------|--------------------------------------|\n| `event_id`    | STRING    | Globally unique event identifier.    |\n| `user_id`     | STRING    | The user who produced the event.     |\n| `event_name`  | STRING    | The type of event.                   |\n| `occurred_at` | TIMESTAMP | When the event occurred.             |\n\nPart of the [Events dataset](/datasets/events.md)."
+    }
+  ]
+}
