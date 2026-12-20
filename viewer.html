@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · LinkML</title>
+<style>@@STYLE@@
+@@FIELDS_STYLE@@
+@@PATHS_STYLE@@
+@@CLASS_STYLE@@
+@@MATRIX_STYLE@@
+@@TREE_STYLE@@
+@@CUT_STYLE@@</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#123d47"/><path d="M9 10 22 16 9 23Z" stroke="#8bdaca" stroke-width="1.7" fill="none"/><g fill="#d1fbec"><circle cx="9" cy="10" r="3.4"/><circle cx="9" cy="23" r="3.4"/><circle cx="22" cy="16" r="4"/></g></svg>
+    <span>LinkML <b>Atlas</b></span>
+  </div>
+  <select id="dataset" aria-label="Schema"></select>
+  <span id="subgraphBadge" hidden>Shared subgraph</span>
+  <nav id="modes" aria-label="View">
+    <button id="schema" aria-pressed="true">Schema</button>
+    <button id="instances">Instances</button>
+    <button id="compare" title="Compare schema versions">Versions</button>
+  </nav>
+  <button id="slotsBtn" aria-haspopup="dialog" aria-controls="slotsDialog" hidden>Slots</button>
+  <button id="compareClasses" aria-haspopup="dialog" aria-controls="classComparison" hidden>
+    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="1.5" y="2.5" width="15" height="13" rx="2"/><path d="M9 3v12M2 7h14"/></svg>
+    Compare classes
+  </button>
+  <button id="viewsBtn" aria-haspopup="dialog" aria-controls="viewsDialog" disabled>
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z"/></svg>
+    Views<span id="activeView" hidden></span>
+  </button>
+  <button id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Export SVG</button>
+</header>
+<div id="toolbar">
+  <div id="finder">
+    <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+    <input id="search" type="search" placeholder="Find a class or field" aria-label="Search the graph" autocomplete="off" aria-controls="results">
+    <div id="results" hidden></div>
+  </div>
+  <div class="segment" id="layers" role="group" aria-label="Instance detail" hidden>
+    <button id="records" title="Include all records in the data">All records</button>
+    <button id="concepts">Documents</button>
+  </div>
+  <div class="segment" aria-label="Neighborhood size">
+    <button id="affected" hidden>Changes</button><button id="solo" title="Start with just the selected node and open branches one at a time">Node only</button><button id="one">1 hop</button><button id="two">2 hops</button>
+    <select id="depth" aria-label="More hop limits" title="Follow more hops">
+      <option value="" disabled>More</option>
+      <option value="3">3 hops</option><option value="4">4 hops</option><option value="5">5 hops</option>
+      <option value="6">6 hops</option><option value="7">7 hops</option><option value="8">8 hops</option>
+      <option value="9">9 hops</option><option value="10">10 hops</option><option value="Infinity">All reachable</option>
+    </select>
+    <button id="all" title="Overview of the whole graph">All</button>
+  </div>
+  <button id="filterBtn" aria-expanded="false" aria-controls="filters">
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>
+    Focus filters
+  </button>
+  <span class="divider"></span>
+  <label id="attrsLabel"><input id="attrs" type="checkbox" checked> Attributes</label>
+  <label id="expandLabel"><input id="expand" type="checkbox"> Expand edges</label>
+  <label id="valuesLabel" hidden><input id="values" type="checkbox" checked> Edge values</label>
+  <label id="inferredLabel" hidden><input id="inferred" type="checkbox"> Inferred links</label>
+  <label id="typesLabel" hidden><input id="types" type="checkbox"> Type links</label>
+  <div class="layouts">
+    <button id="layoutBtn" aria-expanded="false" aria-controls="layoutPanel"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M3 7h8m5 0h5M3 17h4m5 0h9"/><circle cx="13.5" cy="7" r="2.7"/><circle cx="9.5" cy="17" r="2.7"/></svg>Layout</button>
+    <section id="layoutPanel" class="floating" hidden>
+      <label>Layout<select id="direction" aria-describedby="autoNote">
+        <option id="auto" value="AUTO">Auto</option>
+        <optgroup label="Flow">
+          <option value="RIGHT">Left to right</option>
+          <option value="DOWN">Top to bottom</option>
+        </optgroup>
+        <optgroup id="networkOptions" label="Network"></optgroup>
+      </select></label>
+      <p id="autoNote" hidden></p>
+      <label>Spacing<select id="spacing"><option value="24">Compact</option><option value="48" selected>Regular</option><option value="80">Wide</option></select></label>
+      <div id="layoutSummary" role="status" hidden></div>
+      <p id="storage">Drag nodes to save their positions for this view.</p>
+      <button id="reset">Reset positions</button>
+      <button id="rearrange" hidden title="Clear manual positions and arrange all visible branches together">Rearrange visible nodes</button>
+    </section>
+  </div>
+</div>
+<main>
+  <section id="canvas" aria-label="Graph canvas">
+    <div class="scope">
+      <div id="navigation" role="group" aria-label="View history">
+        <button id="back" aria-label="Back" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg></button>
+        <button id="forward" aria-label="Forward" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4l6 6-6 6M17 10H3"/></svg></button>
+      </div>
+      <strong id="scope"></strong>
+      <div id="groupTools" role="group" aria-label="Groups" hidden>
+        <button id="groupIndex" title="Show group members and connection counts" aria-controls="inspector">Groups</button>
+        <button id="collapseGroups" title="Show one card per group">Collapse all</button>
+        <button id="expandGroups" title="Show every group member">Expand all</button>
+      </div>
+      <div id="branchTools" hidden><button id="undoBranch" title="Undo the last branch change">↶ Undo</button><button id="resetBranches" title="Return to the starting graph">Reset branches</button></div>
+      <button class="jump" id="center" hidden>Center selection</button><span id="count" aria-live="polite"></span>
+    </div>
+    <div id="filterSummary" hidden></div>
+    <div id="surface">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Interactive graph"></svg>
+      <svg id="mini" aria-label="Overview. Click to pan or use arrow keys." tabindex="0" hidden></svg>
+      <div id="hovercard" hidden></div>
+      <div id="loading" role="status">Arranging graph…</div>
+      <div id="branchGuide" hidden></div>
+    </div>
+    <div id="bottom"><div id="legend"></div><div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="fit" title="Fit graph" aria-label="Fit graph">Fit</button><button id="in" aria-label="Zoom in">+</button></div></div>
+  </section>
+  <aside aria-label="Graph inspector">
+    <section id="filters" aria-label="Focus filters" hidden>
+      <div class="line"><h2>Focus filters</h2><button class="jump" id="doneFilters">Done</button></div>
+      <p id="filterAnchor"></p>
+      <div class="section-title">Follow arrows</div>
+      <div class="segment" id="flowOptions" role="group" aria-label="Traversal direction">
+        <button data-flow="both">Both</button><button data-flow="out">Outgoing</button><button data-flow="in">Incoming</button>
+      </div>
+      <p id="flowHint"></p>
+      <button id="lineage" hidden></button>
+      <div class="section-title">Relationships <span id="checkedCount"></span></div>
+      <input type="search" id="findPredicate" aria-label="Find relationship types" placeholder="Find a relationship">
+      <div class="line"><button id="allPredicates">Select all</button><button id="noPredicates">Select none</button></div>
+      <div id="predicateList" role="group" aria-label="Relationship types"></div>
+      <button id="resetFilters">Reset to one hop</button>
+    </section>
+    <div id="bundle" hidden></div>
+    <section id="inspector"></section>
+    <div id="notes"></div>
+  </aside>
+</main>
+<dialog id="classComparison" aria-labelledby="classCompareHeading">
+  <div class="pairBar">
+    <h2 id="classCompareHeading">Compare classes</h2>
+    <small id="pairSchema"></small>
+    <div id="comparisonModes" role="group" aria-label="Comparison view">
+      <button id="pairMode" aria-pressed="true" aria-controls="pairPanel">Side by side</button>
+      <button id="matrixMode" aria-pressed="false" aria-controls="matrixPanel">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h4v4H0zM5 0h4v4H5zM10 0h4v4h-4zM0 5h4v4H0zM5 5h4v4H5zM10 5h4v4h-4zM0 10h4v4H0zM5 10h4v4H5zM10 10h4v4h-4z"/></svg>
+        Matrix
+      </button>
+    </div>
+    <select id="comparePreset" aria-label="Example comparisons" hidden></select>
+    <button id="chooseMatrix" aria-haspopup="dialog" aria-controls="matrixPicker" title="Choose classes" hidden></button>
+    <button id="matrixSVG" title="Download the filtered heatmap with the current groups as SVG" hidden>Export SVG</button>
+    <button id="classCSV" title="Download the filtered rows as CSV">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>
+      Export CSV
+    </button>
+    <button id="closeComparison" aria-label="Close class comparison">×</button>
+  </div>
+  <div id="pairPanel">
+  <div class="pairSetup">
+    <div class="pairSelectors">
+      <div class="pairPicker sideA">
+        <label for="classLeft" class="pairKey">A</label>
+        <select id="classLeft" aria-label="Class A"></select>
+        <small id="leftSummary"></small>
+      </div>
+      <button id="swapClasses" aria-label="Swap classes" title="Swap classes">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+      </button>
+      <div class="pairPicker sideB">
+        <label for="classRight" class="pairKey">B</label>
+        <select id="classRight" aria-label="Class B"></select>
+        <small id="rightSummary"></small>
+      </div>
+    </div>
+    <div id="pairDistribution" aria-hidden="true"><i class="sideA"></i><i></i><i class="sideB"></i></div>
+    <div id="pairScopes" role="group" aria-label="Show fields"></div>
+    <div class="pairTools">
+      <input type="search" id="classFieldSearch" placeholder="Find a field, range or URI" aria-label="Filter compared fields" autocomplete="off">
+      <select id="classFieldKind" aria-label="Field type">
+        <option value="all">All fields</option><option value="attribute">Attributes</option><option value="reference">References</option>
+      </select>
+      <label><input type="checkbox" id="classRequired">Required on either side</label>
+      <button id="clearPair" hidden>Clear filters</button>
+      <small id="pairResult" role="status"></small>
+    </div>
+  </div>
+  <section id="pairScroll" aria-label="Field differences" tabindex="0">
+    <table id="pairTable" aria-label="Effective fields by class">
+      <colgroup><col><col><col><col></colgroup>
+      <thead><tr><th scope="col">Field</th><th scope="col" id="leftHeader"></th><th scope="col" id="rightHeader"></th><th scope="col">Comparison</th></tr></thead>
+      <tbody id="classRows"></tbody>
+    </table>
+    <p id="pairEmpty" hidden></p>
+  </section>
+  <div class="pairFoot">
+    <span>Matched by field name, including inherited fields. Expand a row for details.</span>
+    <button id="pairHelp" aria-expanded="false" aria-controls="pairRules">What counts as a difference?</button>
+    <p id="pairRules" hidden>Shared fields have the same exact LinkML name. Constraints compare required status, cardinality, range, value bounds, pattern, keys, roles and representation. Guidance means only the recommendation differs. Required takes precedence over recommended. Matching fields can have different origins, identifiers, documentation or mappings. Class rules and external value sets need separate review.</p>
+  </div>
+  </div>
+  <div id="matrixPanel" hidden>
+    <div class="matrixTools">
+      <div id="matrixScopes" role="group" aria-label="Field coverage"></div>
+      <input type="search" id="matrixSearch" aria-label="Filter matrix fields" placeholder="Find field, label or URI" autocomplete="off">
+      <select id="matrixSort" aria-label="Sort matrix rows">
+        <option value="variation">Most varied</option>
+        <option value="coverage">Most shared</option>
+        <option value="required">Most required</option>
+        <option value="pattern">Group by pattern</option>
+        <option value="name">Field A–Z</option>
+      </select>
+    </div>
+    <div class="matrixTools matrixFilters">
+      <div id="matrixLegend" role="group" aria-label="Filter by status"></div>
+      <label>in <select id="matrixColumn" aria-label="Filter status in class"></select></label>
+      <button id="matrixClear" hidden>Clear filters</button>
+      <small id="matrixCount" role="status"></small>
+    </div>
+    <div id="clusterTools" role="group" aria-label="Hierarchical clustering">
+      <strong>Cluster</strong>
+      <label><input id="clusterRows" type="checkbox">Rows</label>
+      <label><input id="clusterColumns" type="checkbox">Columns</label>
+      <select id="clusterMetric" aria-label="Similarity measure">
+        <option value="presence">Shared presence</option>
+        <option value="status">Exact status</option>
+      </select>
+      <span id="clusterExplanation"></span>
+      <button id="matchingGroups" aria-haspopup="dialog" hidden></button>
+      <button id="clusterHelp" aria-haspopup="dialog">How it works</button>
+    </div>
+    <div id="cutTools" hidden role="group" aria-label="Cut dendrograms by similarity">
+      <div id="rowCutTools">
+        <label><input id="cutRows" type="checkbox">Cut rows</label>
+        <input id="rowCut" type="range" min="0" max="100" step="any" value="50" aria-label="Row similarity threshold">
+        <output for="rowCut" id="rowPercent">50%</output>
+      </div>
+      <div id="columnCutTools">
+        <label><input id="cutColumns" type="checkbox">Cut columns</label>
+        <input id="columnCut" type="range" min="0" max="100" step="any" value="70" aria-label="Column similarity threshold">
+        <output for="columnCut" id="columnPercent">70%</output>
+      </div>
+      <strong id="cutDimensions" role="status"></strong>
+      <button id="expandCuts">Expand all</button>
+      <button id="resetCuts">Reset to cuts</button>
+    </div>
+    <section id="matrixScroll" aria-label="Field status matrix" tabindex="0">
+      <table id="matrixTable" aria-label="Effective field presence by class" aria-describedby="matrixHint">
+        <thead>
+          <tr id="matrixColumnTree" hidden>
+            <th id="clusterKey"><small>Closest pair</small><button id="closestPair" aria-haspopup="dialog"></button></th>
+            <th id="columnTreeArea" scope="colgroup"></th>
+          </tr>
+          <tr id="matrixHeader"></tr>
+        </thead>
+        <tbody id="matrixRows"></tbody>
+      </table>
+      <p id="matrixEmpty" hidden></p>
+    </section>
+    <div id="matrixHint">Select a status to filter rows, a column to narrow the filter or a filled cell to inspect its definition. Inherited fields are included.</div>
+  </div>
+</dialog>
+<dialog id="clusterDetails" aria-labelledby="clusterTitle">
+  <div class="clusterHeading"><h2 id="clusterTitle"></h2><button id="closeCluster" aria-label="Close branch details">×</button></div>
+  <div id="clusterContent"></div>
+</dialog>
+<dialog id="matrixPicker" aria-labelledby="matrixPickerTitle">
+  <h2 id="matrixPickerTitle">Choose classes</h2>
+  <div id="matrixPresets"></div>
+  <input type="search" id="matrixClassSearch" aria-label="Search classes" placeholder="Search by class name or title" autocomplete="off">
+  <div class="matrixActions">
+    <button id="matrixAdd">Select matches</button>
+    <button id="matrixNone">Clear selection</button>
+    <label><input type="checkbox" id="matrixSelected">Selected only</label>
+  </div>
+  <div id="matrixChoices" role="group" aria-label="Classes"></div>
+  <div class="matrixActions">
+    <small id="matrixSelectedCount" role="status"></small>
+    <button id="matrixCancel">Cancel</button>
+    <button id="matrixApply">Apply</button>
+  </div>
+</dialog>
+<dialog id="slotsDialog" aria-labelledby="slotsHeading">
+  <div class="line">
+    <h2 id="slotsHeading">Global slots</h2>
+    <button id="closeSlots" aria-label="Close slots">×</button>
+  </div>
+  <div id="slotPicker">
+    <div class="segment" role="group" aria-label="Slot declarations">
+      <button id="slotUnbound" aria-pressed="true">Unbound <span></span></button>
+      <button id="slotAll" aria-pressed="false">All slots <span></span></button>
+    </div>
+    <input id="slotSearch" type="search" placeholder="Find a slot, domain or range" aria-label="Find a slot, domain or range" aria-controls="slotList" autocomplete="off" autofocus>
+    <small id="slotMatches" role="status"></small>
+    <div id="slotList" role="listbox" aria-label="Matching slots" tabindex="0"></div>
+  </div>
+  <section id="slotDetails" aria-labelledby="slotTitle">
+    <div class="line">
+      <span id="slotStatus" class="eyebrow"></span>
+      <button id="slotBack" class="jump" hidden>← Back</button>
+    </div>
+    <h3 id="slotTitle" tabindex="-1"></h3>
+    <div id="slotInformation"></div>
+  </section>
+</dialog>
+<dialog id="viewsDialog" aria-labelledby="viewsHeading">
+  <div class="line"><h2 id="viewsHeading">Saved views</h2><button id="closeViews" aria-label="Close saved views">×</button></div>
+  <p id="viewDescription"></p>
+  <section id="currentView">
+    <label for="viewName">View name</label>
+    <div class="nameActions">
+      <input type="text" id="viewName" maxlength="100" placeholder="Name this view" autocomplete="off">
+      <button id="saveView" class="primary">Save view</button>
+    </div>
+    <h3>Download interactive HTML</h3>
+    <div class="viewActions">
+      <button id="downloadVisible" aria-haspopup="dialog" aria-controls="sharePreview" aria-describedby="shareHint">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Preview subgraph<small id="visibleCount"></small></span>
+      </button>
+      <button id="downloadHtml" aria-describedby="shareHint">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span>Full dataset<small id="fullCount"></small></span>
+      </button>
+    </div>
+    <p id="shareHint"></p>
+  </section>
+  <div id="viewStatus" role="status" aria-live="polite"></div>
+  <section id="embeddedSection" hidden>
+    <h3>Included in this file</h3>
+    <div id="embeddedList"></div>
+  </section>
+  <h3>In this browser</h3>
+  <div id="savedList"></div>
+  <p id="viewsHint">Local views are specific to this dataset and browser. Keep an HTML copy to use on another device.</p>
+</dialog>
+<dialog id="sharePreview" aria-labelledby="previewHeading">
+  <div class="previewTop">
+    <button id="previewBack" autofocus><svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M7 2 1 8l6 6 M1 8h14"/></svg>Back</button>
+    <h2 id="previewHeading">Preview &amp; share</h2>
+    <div id="previewCount" role="status"></div>
+    <button id="previewDownload" class="primary" disabled><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download HTML</button>
+  </div>
+  <div id="previewOptions">
+    <label for="previewName">Shared view name</label>
+    <input id="previewName" type="text" maxlength="100" autocomplete="off" aria-describedby="previewNameNote">
+    <small id="previewNameNote" hidden></small>
+    <div id="previewRules" aria-label="Active exclusions" hidden></div>
+    <div id="previewTabs" class="segment" role="group" aria-label="Choose what to share">
+      <button data-preview-tab="groups" hidden>Groups <span></span></button>
+      <button data-preview-tab="nodes">Nodes <span></span></button>
+      <button data-preview-tab="edges">Links <span></span></button>
+      <button data-preview-tab="values">Values <span></span></button>
+    </div>
+    <input id="previewSearch" type="search" aria-label="Search this list" placeholder="Search this list" autocomplete="off">
+    <div class="previewTools">
+      <button id="previewInclude">Show all</button>
+      <button id="previewExclude">Hide all</button>
+      <button id="previewReset" title="Restore the original name and items. Return collapsed groups to summary only.">Reset</button>
+    </div>
+    <p id="previewHint"></p>
+    <div id="previewList" role="group" aria-label="Included items"></div>
+  </div>
+  <div id="previewPane">
+    <div class="previewTools">
+      <strong>Recipient preview</strong>
+      <span id="previewClear" role="status" hidden>No matches left</span>
+      <button id="previewRestart">Restart</button>
+      <button id="previewExpand">Enlarge</button>
+    </div>
+    <div id="previewRepeat" hidden>
+      <div role="status">
+        <strong id="previewHitCount"></strong>
+        <button id="previewLocation"></button>
+      </div>
+      <button id="previewPrev" aria-label="Previous remaining match">Previous</button>
+      <button id="previewNext">Next</button>
+      <button id="previewHideAll">Hide everywhere</button>
+    </div>
+    <div id="previewStage"></div>
+    <p>Highlights are for review only. Exploring the preview leaves the download unchanged.</p>
+  </div>
+</dialog>
+<script type="application/json" id="savedView">null</script>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@ELK@@</script>
+<script>@@CYTOSCAPE@@</script>
+<script>@@FORCE@@</script>
+<script>@@NETWORK@@</script>
+<script>@@GRAPH@@</script>
+<script>@@BRANCHES@@</script>
+<script>@@SUBGRAPH@@</script>
+<script>@@PREVIEW@@</script>
+<script>@@VIEWS@@</script>
+<script>@@SLOTS@@</script>
+<script>@@FIELDS@@</script>
+<script>@@PATHS@@</script>
+<script>@@CLASS_COMPARE@@</script>
+<script>@@CLUSTER@@</script>
+<script>@@TREES@@</script>
+<script>@@CUTS@@</script>
+<script>@@MATRIX@@</script>
+<template id="elk-license">ELK.js 0.12.1 · https://github.com/kieler/elkjs · source https://www.npmjs.com/package/elkjs/v/0.12.1
+@@LICENSE@@</template>
+<template id="cytoscape-license">@@CYTOLICENSE@@</template>
+<script>@@VIEW@@</script>
+</body>
+</html>
