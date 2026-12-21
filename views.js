@@ -6,7 +6,7 @@ const AtlasViews=(()=>{
   function signature(graph){
     if(signatures.has(graph))return signatures.get(graph);
     // Ignore launch choices so different presets can share the same library.
-    const {focus,initialRecord,initialLayout,initialComparison,initialMatrix,initialCluster,allRecords,startAlone,traversal,...content}=graph;
+    const {focus,initialRecord,initialLayout,initialComparison,initialMatrix,initialCluster,allRecords,startAlone,traversal,linkKeys,...content}=graph;
     if(content.profile?.comparisons||content.profile?.matrices){
       const {comparisons,matrices,...preferences}=content.profile;
       if(Object.keys(preferences).length)content.profile=preferences;else delete content.profile;

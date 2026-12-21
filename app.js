@@ -2,7 +2,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const graphs=JSON.parse($('data').textContent).map(AtlasGraph.unpack);
-const initialParams=new URLSearchParams(location.hash.slice(1));
 const {byId,short,value,layout,project,branchGroups,toggleBranch}=AtlasGraph;
 const {nodeText,fieldText,fieldLabel}=AtlasSubgraph;
 const svg=$('diagram'), surface=$('surface'), info=$('inspector');
@@ -78,7 +77,7 @@ function savePositions(clear=false){
   catch{$('storage').textContent='Positions are saved for this session only.'}
   $('reset').disabled=!p.size;
 }
-function enter(index,initial=false){
+function enter(index,initial=false,target=null){
   g=graphs[index];
   past.length=future.length=0;
   updateNavigation();
@@ -147,33 +146,30 @@ function enter(index,initial=false){
   if(initial&&views.embedded){
     try{
       const restored=AtlasViews.hydrate(g,views.embedded);
-      views.setActive(views.embedded.name);restoreView(restored);return;
+      // Keep an exported drawing's positions and filters whenever the item
+      // is already in it. A link into a folded group reveals just that group.
+      const item=target?.selected;
+      if(!item||(restored.s.mode===target.mode&&(restored.placed.map.has(item.node)||
+          restored.placed.edges.some(e=>e.id===item.edge)))){
+        views.setActive(views.embedded.name);restoreView(restored);
+        if(item){select(item);if(!$('center').hidden)center()}
+        return;
+      }
     }catch{
       html($('notes'),'p','The embedded view could not be restored. Showing the default graph.');
     }
   }
   selected=s.anchor?{node:s.anchor}:null;
-  if(initial&&!g.subgraph&&!views.embedded)applyInitialFocus(initialParams);
-  activeChange=null;rebuild();
-}
-// Resolve links against the opening dataset before the first layout. The
-// record anchors the neighborhood even when the inspector is showing an edge.
-function applyInitialFocus(params){
-  const record=params.get('record');
-  if(record&&g.instances.nodes.some(n=>n.id===record)){
-    const edgeId=params.get('edge');
-    const edge=edgeId&&g.instances.edges.find(e=>e.id===edgeId&&(e.source===record||e.target===record));
-    if(s.mode==='schema')s.schemaChoice=focusChoice();
-    Object.assign(s,{mode:'instances',anchor:record,hops:1,direction:'AUTO',solo:false,
-      flow:'both',predicates:edge?[edge.label]:null});
-    selected=edge?{edge:edge.id}:{node:record};
-    return;
+  if(target){
+    const {mode,anchor,types=false,expand=false,inferred=false,predicates=null}=target;
+    if(mode!==s.mode)s[s.mode==='schema'?'schemaChoice':'recordChoice']=focusChoice();
+    Object.assign(s,{mode,anchor,hops:1,solo:false,flow:'both',predicates,types,expand,inferred,
+      direction:mode==='instances'?'AUTO':'RIGHT'});
+    selected=target.selected;
   }
-  const owner=params.get('class');
-  if(owner&&!params.has('field')&&s.mode==='schema'&&g.classes.some(c=>c.id===owner)){
-    Object.assign(s,{anchor:owner,hops:1,solo:false,flow:'both',predicates:null});
-    selected={node:owner};
-  }
+  activeChange=s.mode==='compare'?selectedChange(selected):null;
+  rebuild();
+  if(target?.missing)html(info,'p','This link no longer identifies one edge. Showing its record.','comparisonAlert');
 }
 function changeMode(mode,fromNode){
   if(g.subgraph||mode===s.mode)return;
@@ -218,6 +214,9 @@ function foldedAround(item){
   const ids=item.tag?[item.source,item.target]:[item.id];
   return display.frames.filter(f=>f.collapsed&&f.ids.some(id=>ids.includes(id)));
 }
+function selectedChange(item){
+  return g.changes.find(c=>item.edge?c.kind==='relationship'&&c.id===item.edge:c.owner===item.node||c.id===item.node);
+}
 function select(item,aggregate=false){
   closeFilters();
   showGroups=false;
@@ -228,10 +227,8 @@ function select(item,aggregate=false){
       setFold(f,false);revealed=true;
     }
   }
-  selected=item;activeChange=null;
-  if(s.mode==='compare'&&item){
-    activeChange=g.changes.find(c=>item.edge?c.kind==='relationship'&&c.id===item.edge:c.owner===item.node||c.id===item.node);
-  }
+  selected=item;
+  activeChange=s.mode==='compare'&&item?selectedChange(item):null;
   paint();inspect();updateCenter();
   if(revealed)svg.dataset.ready=String(++epoch);
 }
@@ -1382,6 +1379,44 @@ function inspectAggregate(edge){
     if(details.length)html(row,'small',details.join(' · '));
   }
 }
+function copyLinkControl(n,e){
+  const params=AtlasLinks.fragment(g,s,view,n,e);
+  if(!params){
+    html(info,'p','Identical records need distinct identifiers before they can be linked individually.','meta');
+    return;
+  }
+  if(graphs.length>1)params.set('dataset',g.schemaId);
+  if(views.embedded)params.set('inspect','1');
+  const url=new URL(location.href);
+  url.hash=params.toString();
+  const hosted=['https:','http:'].includes(url.protocol);
+  // A local file path may contain a username. A generated iframe has no
+  // address of its own. Copy a portable fragment for either of these cases.
+  const text=hosted?url.href:url.hash;
+  let reset;
+  const copy=button(info,'Copy link',async()=>{
+    clearTimeout(reset);
+    copy.textContent='Copy link';
+    status.replaceChildren();
+    try{
+      await navigator.clipboard.writeText(text);
+      copy.textContent='Copied ✓';
+      reset=setTimeout(()=>{copy.textContent='Copy link'},2000);
+      if(!hosted)status.textContent='Link fragment copied.';
+    }catch{
+      status.append('Select and copy this '+(hosted?'link':'fragment')+'.');
+      const input=html(status,'input');
+      input.readOnly=true;input.value=text;input.setAttribute('aria-label','Link to selection');
+      input.focus();input.select();
+    }
+    if(!hosted)status.append(' Append it to the address of this standalone HTML file.');
+  },'jump');
+  copy.id='copyLink';
+  copy.setAttribute('aria-live','polite');
+  copy.title=hosted?'Copy link to this '+(e?'edge':'node'):'Copy a link fragment for the standalone HTML file';
+  const status=html(info,'div',null,'copyStatus');
+  status.setAttribute('role','status');
+}
 function inspect(){
   info.replaceChildren();
   const aggregate=selected?.edge&&display?.edges.find(e=>e.members?.some(m=>m.id===selected.edge));
@@ -1394,14 +1429,15 @@ function inspect(){
     if(index)groupList();else inspectAggregate(aggregate);
     return;
   }
+  const n=view.nodes.find(n=>n.id===selected?.node);
+  const e=view.edges.find(e=>e.id===selected?.edge);
+  if(n||e)copyLinkControl(n,e);
   if(s.mode==='compare'){
     diffPanel();
     if(activeChange)info.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest'});
     return;
   }
   info.parentElement.scrollTop=0;
-  const n=view.nodes.find(n=>n.id===selected?.node);
-  const e=view.edges.find(e=>e.id===selected?.edge);
   if(!n&&!e){
     html(info,'div',s.mode==='instances'?'Record index':'Class index','eyebrow');
     html(info,'h1',s.mode==='instances'?inBundle()&&s.concepts?documents.plural:'Instances':'Explore classes');
@@ -1826,11 +1862,17 @@ graphs.forEach((graph,i)=>{
   html($('dataset'),'option',label).value=i;
 });
 $('dataset').onchange=()=>enter(Number($('dataset').value));
-enter(0,true);
-// Allow a documentation page to point at comparison classes or a field in a full,
-// single-schema explorer. Never change a saved drawing or a shared excerpt.
-if(!g.subgraph&&!views.embedded&&s.mode==='schema'){
-  const params=graphs.length===1?initialParams:new URLSearchParams();
+function openLink(){
+  const params=new URLSearchParams(location.hash.slice(1));
+  const index=params.has('dataset')?graphs.findIndex(g=>g.schemaId===params.get('dataset')):0;
+  // Only an explicit inspector link can override an embedded selection.
+  const target=index<0||views.embedded&&params.get('inspect')!=='1'?null:AtlasLinks.resolve(graphs[index],params);
+  enter(Math.max(0,index),true,target);
+  if(index<0||!target&&params.has('recordKey')){
+    html(info,'p','This link no longer identifies a unique record or dataset.','comparisonAlert');
+    return;
+  }
+  if(target||g.subgraph||views.embedded||s.mode!=='schema'||graphs.length!==1)return;
   const owner=params.get('class'),name=params.get('field');
   const anchor=selected?.node||s.anchor;
   if(params.has('matrix'))comparison.openMatrix(params.getAll('matrix'),anchor);
@@ -1839,4 +1881,6 @@ if(!g.subgraph&&!views.embedded&&s.mode==='schema'){
   else if(g.initialMatrix)comparison.openMatrix(g.initialMatrix,anchor);
   else if(g.initialComparison)comparison.open(g.initialComparison.left,g.initialComparison.right,anchor);
 }
+openLink();
+window.addEventListener('hashchange',openLink);
 })();

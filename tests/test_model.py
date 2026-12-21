@@ -59,6 +59,26 @@ class FilmTest(unittest.TestCase):
         self.assertEqual(loc["properties"], {"note": "Riverfront scenes"})
         self.assertEqual(loc["predicate"], "filmed_in")
 
+    def test_credit_keys_follow_roles_after_reordering(self):
+        def credits(graph):
+            return {e["properties"]["role"]: graph["linkKeys"]["edges"][e["id"]]
+                    for e in graph["instances"]["edges"] if e["relationshipId"] == "ActedIn"}
+
+        original = credits(self.graph)
+        self.assertEqual(len(set(original.values())), 3)
+        data = yaml.safe_load((EXAMPLES / "data.yaml").read_text())
+        data["people"].reverse()
+        data["credits"].insert(0, data["credits"].pop())
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "reordered.yaml"
+            path.write_text(yaml.safe_dump(data))
+            self.assertEqual(credits(build(EXAMPLES / "film.yaml", path)), original)
+            data["credits"][0]["billing_order"] += 1
+            path.write_text(yaml.safe_dump(data))
+            changed = credits(build(EXAMPLES / "film.yaml", path))
+            self.assertNotEqual(changed.pop("The Musician"), original.pop("The Musician"))
+            self.assertEqual(changed, original)
+
     def test_screening_is_a_node_and_all_roles_survive(self):
         self.assertNotIn("Screening", self.rels)
         self.assertEqual(self.nodes["screening:premiere"]["properties"]["screening_date"], "2025-10-02")
@@ -155,6 +175,49 @@ class ModelTest(unittest.TestCase):
                          {("Work.cites", "b"), ("Work.cites", "unseen")})
         self.assertTrue(nodes["unseen"]["unresolved"])
         self.assertIn("unseen", graph["warnings"][0])
+
+    def test_nested_node_and_slot_keys_follow_owner_and_child(self):
+        classes = {
+            "Collection": {"tree_root": True, "attributes": {
+                "items": {"range": "Work", "multivalued": True, "inlined_as_list": True}}},
+            "Work": {"attributes": {"id": {"identifier": True}, "notes": {
+                "range": "Note", "multivalued": True, "inlined_as_list": True}}},
+            "Note": {"attributes": {"text": {}, "tags": {"multivalued": True}}},
+        }
+
+        def reordered(order):
+            items = [{"id": owner, "notes": [{"text": text, "tags": list(order)} for text in order]}
+                     for owner in order]
+            graph = self.project(classes, {"items": items})
+            nodes, keys = by_id(graph["instances"]["nodes"]), graph["linkKeys"]
+            return {(e["source"], nodes[e["target"]]["properties"]["text"]):
+                    (keys["nodes"][e["target"]], keys["edges"][e["id"]])
+                    for e in graph["instances"]["edges"]}
+
+        original = reordered("ab")
+        self.assertEqual(original, reordered("ba"))
+        self.assertEqual(len({node for node, _ in original.values()}), 4)
+        self.assertEqual(len({edge for _, edge in original.values()}), 4)
+
+    def test_identified_and_indistinguishable_relationships(self):
+        classes = {
+            "Item": {"tree_root": True, "attributes": {
+                "id": {"identifier": True}, "links": {"range": "Link", "multivalued": True,
+                                                       "inlined_as_list": True}}},
+            "Link": {"represents_relationship": True, "attributes": {
+                "id": {"identifier": True}, "target": {"range": "Item", "relational_role": "OBJECT"},
+                "weight": {"range": "integer"}}},
+        }
+        for weight in (1, 2):
+            graph = self.project(classes, {"id": "x", "links": [
+                {"id": "named", "target": "x", "weight": weight}, {"target": "x"}, {"target": "x"}]})
+            keys = graph["linkKeys"]
+            self.assertEqual(by_id(graph["instances"]["edges"])["named"]["properties"]["weight"], weight)
+            self.assertNotIn("x", keys["nodes"])
+            self.assertNotIn("named", keys["edges"])
+            # The viewer must be able to detect ambiguity instead of picking by order.
+            self.assertEqual(len(keys["edges"]), 2)
+            self.assertEqual(len(set(keys["edges"].values())), 1)
 
     def test_ambiguous_inline_source_and_scalar_object_stay_explicit(self):
         graph = self.project({

@@ -297,6 +297,10 @@ button.fieldRow small{min-width:0}
 .zoom #fit{font-size:12px;min-width:40px}
 aside{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:20px;overflow-wrap:anywhere}
 #inspector{flex:1}
+#copyLink{float:right;margin:-5px 0 4px 8px;font-size:12px}
+.copyStatus:not(:empty){clear:both;color:var(--accent);padding:4px 0 10px;font-size:12px}
+.copyStatus input{display:block;width:100%;padding:6px;margin:4px 0;border:1px solid var(--line);border-radius:5px}
+#inspector>.eyebrow+h1{clear:both}
 h1,h2,h3,p{margin:0}
 h1{font-size:23px;font-weight:660;line-height:1.2;letter-spacing:-.7px;margin:9px 0 7px}
 p{font-size:13px;line-height:1.55;color:var(--muted);margin-bottom:12px}

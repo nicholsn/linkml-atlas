@@ -16,31 +16,33 @@ const first = css => window.document.querySelector(css);
 const all = css => [...window.document.querySelectorAll(css)];
 window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 assert.deepEqual(all('script').map(s => s.getAttribute('src')), ['film.js']);
-window.eval(read('pages/film.js'));
-
 const credits = graph.instances.edges.filter(e => e.relationshipId === 'ActedIn');
+const key = edge => graph.linkKeys.edges[edge.id];
 const node = id => graph.instances.nodes.find(n => n.id === id);
 function checkLink(a, record, edge) {
   const url = new URL(a.href);
   assert.equal(url.pathname, '/linkml-atlas/demo.html');
-  assert.deepEqual(Object.fromEntries(new URLSearchParams(url.hash.slice(1))), {record, edge});
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(url.hash.slice(1))), {record, edgeKey: key(edge)});
 }
 const [actor, movie] = all('[data-record]').map(button => button.dataset.record);
 const parallel = credits.filter(e => e.source === actor && e.target === movie);
 assert.equal(parallel.length, 2);
-assert.deepEqual(all('[data-edge]').map(b => b.dataset.edge), parallel.map(e => e.id));
+assert.deepEqual(all('[data-edge]').map(b => b.dataset.edge).sort(), parallel.map(key).sort());
+// The static link must also work before the preview script loads.
+checkLink(first('#credit-link'), actor, parallel.find(e => e.properties.role === first('#credit-role').textContent));
+window.eval(read('pages/film.js'));
 for (const button of all('[data-edge]')) {
-  const {id, properties} = parallel.find(e => e.id === button.dataset.edge);
-  if (button.getAttribute('aria-pressed') !== 'true') button.click();
-  assert.equal(first('#credit-role').textContent, properties.role);
-  assert.equal(first('#credit-order').textContent, String(properties.billing_order));
-  checkLink(first('#credit-link'), actor, id);
+  const edge = parallel.find(e => key(e) === button.dataset.edge);
+  button.click();
+  assert.equal(first('#credit-role').textContent, edge.properties.role);
+  assert.equal(first('#credit-order').textContent, String(edge.properties.billing_order));
+  checkLink(first('#credit-link'), actor, edge);
   first('[aria-controls="film-schema"]').click();
   assert(first('#film-instances').hidden && !first('#film-schema').hidden);
   first('[aria-controls="film-instances"]').click();
   assert(!first('#film-instances').hidden && first('#film-schema').hidden);
   assert.equal(first('[data-edge][aria-pressed="true"]'), button);
-  checkLink(first('#credit-link'), actor, id);
+  checkLink(first('#credit-link'), actor, edge);
 }
 for (const button of all('[data-record]')) {
   const id = button.dataset.record;
@@ -55,7 +57,7 @@ for (const button of all('[data-record]')) {
     const neighbor = node(edge.source === id ? edge.target : edge.source);
     assert.deepEqual([...rows[i].cells].map(c => c.textContent),
       [neighbor.label, edge.properties.role, String(edge.properties.billing_order)]);
-    checkLink(rows[i].querySelector('a'), id, edge.id);
+    checkLink(rows[i].querySelector('a'), id, edge);
   }
   first('dialog').open = false;
 }

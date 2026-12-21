@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
+from hashlib import sha256
+import json
 from math import isfinite
 from pathlib import Path
 from typing import Any
@@ -252,6 +254,29 @@ def _value(value):
     return value
 
 
+def _link_key(*parts):
+    """Stable URL key for an unnamed item, independent of collection order."""
+    def canonical(value):
+        if isinstance(value, list):
+            return sorted((canonical(v) for v in value), key=json.dumps)
+        if isinstance(value, dict):
+            return {str(k): canonical(v) for k, v in sorted(value.items(), key=lambda item: str(item[0]))}
+        return _value(value)
+
+    payload = json.dumps([canonical(v) for v in parts], separators=(",", ":"), allow_nan=False)
+    return sha256(payload.encode()).hexdigest()[:32]
+
+
+def edge_link_key(edge, nodes):
+    """Identify parallel edges by their directed endpoints, predicate and values."""
+    def endpoint(ident):
+        return {"key": nodes[ident]} if ident in nodes else {"id": ident}
+
+    return _link_key("inferred" if edge.get("inferred") else "edge", edge["relationshipId"],
+                     endpoint(edge["source"]), endpoint(edge["target"]),
+                     edge.get("predicate"), edge["properties"])
+
+
 class _Instances:
     """Collect records before resolving links so forward references work."""
     def __init__(self, schema, profile):
@@ -261,6 +286,8 @@ class _Instances:
         self.nodes = {}
         self.edges = {}
         self.seen_ids = set()
+        self.node_keys = {}
+        self.named_edges = set()
 
     def _type(self, expected, record, path):
         for k, slot in self.m.slots[expected].items():
@@ -288,19 +315,19 @@ class _Instances:
                     obj = {}
                 if not isinstance(obj, dict) or str(obj.get(key, ident)) != str(ident):
                     raise ValueError(f"Invalid keyed record {path}[{ident}]")
-                yield self._visit(expected, {key: ident, **obj}, f"{path}[{ident}]", owner)
+                yield self._visit(expected, {key: ident, **obj}, f"{path}[{ident}]", owner, slot["name"])
             return
         for i, value in enumerate(raw if isinstance(raw, list) else [raw]):
             if value is None:
                 continue
             if isinstance(value, dict):
-                yield self._visit(expected, value, f"{path}[{i}]", owner)
+                yield self._visit(expected, value, f"{path}[{i}]", owner, slot["name"])
             elif expected in self.m.binary:
                 raise ValueError(f"Expected a relationship record at {path}[{i}]")
             else:
                 yield str(value)
 
-    def _visit(self, expected, record, path, owner=None):
+    def _visit(self, expected, record, path, owner=None, field=None):
         n = self._type(expected, record, path)
         key = self.m.keys[n]
         raw_id = record.get(key) if key else None
@@ -308,6 +335,13 @@ class _Instances:
         if ident in self.seen_ids:
             raise ValueError(f"Duplicate record identifier {ident} at {path}")
         self.seen_ids.add(ident)
+        # Keep positional IDs for layout, saved drawings and source inspection.
+        # An anonymous child belongs to a specific parent and slot, even when
+        # two parents have identical metadata. Omit collection wrapper contents.
+        if raw_id is None:
+            parent = {"key": self.node_keys[owner]} if owner in self.node_keys else {"id": owner}
+            content = None if self.m.classes[n]["container"] else record
+            self.node_keys[ident] = _link_key("node", n, parent, field, content)
         slots = self.m.slots[n]
         props, links = {}, {}
         for name, value in record.items():
@@ -333,6 +367,8 @@ class _Instances:
                 raise ValueError(f"Expected a single source and target for {n} at {path}")
             predicate = props.pop(rel["predicateSlot"], None)
             props.pop(key, None)
+            if raw_id is not None:
+                self.named_edges.add(ident)
             self._edge(ident, rel, source[0], target[0], props, predicate, path)
         else:
             label = next((str(props[k]) for k in ("name", "title", "label") if props.get(k)),
@@ -359,6 +395,14 @@ class _Instances:
             "id": ident, "relationshipId": rel["id"], "source": source, "target": target,
             "label": str(predicate or rel["label"]), "predicate": predicate,
             "role": rel.get("role", ""), "properties": props, "sourcePath": path,
+        }
+
+    def link_keys(self):
+        # A separate index leaves record IDs and the shared excerpt format intact.
+        return {
+            "nodes": {k: v for k, v in self.node_keys.items() if k in self.nodes},
+            "edges": {k: edge_link_key(e, self.node_keys) for k, e in self.edges.items()
+                      if k not in self.named_edges},
         }
 
     def load(self, data_path):
@@ -410,5 +454,7 @@ def build(schema_path: str | Path, data_path: str | Path | None = None,
     if display := options.display():
         graph["profile"] = display
     if data_path is not None:
-        graph["instances"] = _Instances(schema, options).load(data_path)
+        instances = _Instances(schema, options)
+        graph["instances"] = instances.load(data_path)
+        graph["linkKeys"] = instances.link_keys()
     return graph

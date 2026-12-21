@@ -18,10 +18,10 @@ function fixture(name,update){
     });
 }
 
-async function boot(source){
+async function boot(source,fragment=''){
   let blob,filename;
   const dom=new JSDOM(source,{
-    url:'file:///standalone.html',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
+    url:'file:///standalone.html'+fragment,runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
     beforeParse(w){
       for(const [key,size] of [['clientWidth',940],['clientHeight',570]])
         Object.defineProperty(w.HTMLElement.prototype,key,{get(){return this.id==='surface'?size:0}});
@@ -214,6 +214,13 @@ async function main(){
   copy.click(copy.all('#results button')[0]);
   assert.equal(copy.all('#inspector h1')[0].textContent,'fields');
   assert.equal(copy.snapshot().nodes.length,8);
+  assert(!copy.script('data')[0].linkKeys);
+  copy.click('copyLink');
+  const fragment=copy.all('.copyStatus input')[0].value;
+  assert.match(fragment,/^#viewEdge=[^&]+&inspect=1$/);
+  const reopened=await boot(share,fragment);
+  assert.equal(reopened.all('#inspector h1')[0].textContent,'fields');
+  assert.deepEqual(reopened.snapshot().routes,drawing.routes);
   copy.search('');
   // The source data and snapshot use stable local IDs, never source paths.
   const originalIds=new Set([...fullData.nodes,...fullData.edges].map(n=>n.id));

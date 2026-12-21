@@ -263,8 +263,34 @@ async function filmLinks(){
   assert.match(schema.$('inspector').textContent,/ActedIn/);
 }
 
+async function copyLinks(){
+  const demo=read('demo.html');
+  const p=await boot(demo,'#record=person%3Amara');
+  let copied;
+  const clipboard={writeText:async url=>{copied=new URL(url)}};
+  Object.defineProperty(p.w.navigator,'clipboard',{value:clipboard});
+  p.click('copyLink');
+  assert.equal(new URLSearchParams(copied.hash.slice(1)).get('record'),'person:mara');
+  p.first('[data-edge="$.credits[1]"]').dispatchEvent(new p.w.MouseEvent('click'));
+  p.click('copyLink');
+  const params=new URLSearchParams(copied.hash.slice(1));
+  assert(params.has('edgeKey')&&!params.has('edge'));
+  assert.equal(params.get('dataset'),'https://example.org/film/archive');
+  assert.match((await boot(demo,copied.hash)).$('inspector').textContent,/roleNarrator/);
+  const acme=JSON.parse(p.$('data').textContent)[1];
+  const [recordKey]=Object.values(acme.linkKeys.nodes);
+  const other=await boot(demo,'#'+new URLSearchParams({dataset:acme.schemaId,recordKey}));
+  assert.equal(other.$('dataset').value,'1');
+  assert.equal(other.$('instances').getAttribute('aria-pressed'),'true');
+  // No Clipboard API in this window. Expose a selectable manual copy field.
+  other.click('copyLink');
+  const manual=other.first('.copyStatus input');
+  assert(manual.readOnly&&manual.selectionEnd===manual.value.length);
+  assert.equal(new URLSearchParams(new URL(manual.value).hash.slice(1)).get('recordKey'),recordKey);
+}
+
 (async()=>{
-  await lineage();await filters();await film();await filmLinks();
+  await lineage();await filters();await film();await filmLinks();await copyLinks();
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Path preview, direction, filtered cycles, layers, parallel roles, saved and shared paths passed.');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>windows.forEach(w=>w.close()));

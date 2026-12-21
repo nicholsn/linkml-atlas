@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import yaml
 
-from model import build
+from model import build, edge_link_key
 from compare import compare
 
 BASE = Path(__file__).resolve().parent
@@ -52,6 +52,8 @@ def add_inferred(graph, path):
             "evidence": {k: v for k, v in row.items() if k not in {"source", "target"}},
         })
     records["inferred"] = links
+    keys = graph["linkKeys"]
+    keys["edges"].update({e["id"]: edge_link_key(e, keys["nodes"]) for e in links})
 
 
 def dataset(path, data=None, previous=None, focus=None, links=None, record=None, profile=None):
@@ -150,7 +152,7 @@ def render(graphs, output, ir=None, schema_license=None):
                       ('MATRIX','class-matrix.js'), ('MATRIX_STYLE','class-matrix.css'),
                       ('CLUSTER','class-cluster.js'), ('TREES','dendrogram.js'), ('TREE_STYLE','dendrogram.css'),
                       ('CUTS','class-cuts.js'), ('CUT_STYLE','class-cuts.css'),
-                      ('PATHS','paths.js'), ('PATHS_STYLE','paths.css'),
+                      ('PATHS','paths.js'), ('PATHS_STYLE','paths.css'), ('LINKS','links.js'),
                       ('SUBGRAPH','subgraph.js'), ('PREVIEW','preview.js'),
                       ('VIEWS','views.js'), ('SLOTS','slots.js'), ('VIEW','app.js'),
                       ('CYTOSCAPE','vendor/cytoscape.bundled.js'), ('FORCE','force.js'),
@@ -265,8 +267,17 @@ def load_inputs(args, p):
         if acme.get('profile', {}).get('inferred'):
             add_inferred(acme, examples/'acme-links.json')
             acme['dataNote'] += ' Inferred links add nine Markdown references and one executor resource from the LOKF projection.'
-        return [acme] if args.acme else [
-            dataset(examples/'film.yaml',examples/'data.yaml',examples/'previous.yaml','Movie'), acme]
+        if args.acme:
+            return [acme]
+        film = dataset(examples/'film.yaml', examples/'data.yaml', examples/'previous.yaml', 'Movie')
+        # The original landing page and guide published these three positional
+        # links. Keep their original meaning even after the demo data is sorted.
+        film["linkKeys"]["legacy"] = {
+            "$.credits[0]": "2499762993adc62c7275e1763f4283d9",
+            "$.credits[1]": "e74f785aa95aeabef93f42c0300f6924",
+            "$.credits[2]": "5cef6c62c85f76ca29be3ddb997fe940",
+        }
+        return [film, acme]
     elif args.schema:
         return [dataset(args.schema,args.data,args.compare,args.focus,args.inferred_links,args.focus_record,args.profile)]
     else:
