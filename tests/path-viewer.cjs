@@ -37,9 +37,9 @@ function distances({nodes,edges,inferred}){
   console.log(checked+' shortest-path distances independently verified.');
 }
 
-async function boot(source){
+async function boot(source,fragment=''){
   const {window:w}=new JSDOM(source,{
-    url:'https://atlas.invalid/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
+    url:'https://atlas.invalid/'+fragment,runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
     beforeParse(w){
       for(const [name,size] of [['clientWidth',940],['clientHeight',570]]){
         Object.defineProperty(w.HTMLElement.prototype,name,{get(){return this.id==='surface'?size:0}});
@@ -237,8 +237,34 @@ async function film(){
   assert.match($('map').textContent,/Narrator/);
 }
 
+async function filmLinks(){
+  const demo=read('demo.html');
+  const link=(record,index)=>'#'+new URLSearchParams({record,edge:'$.credits['+index+']'});
+  for(const [index,role,billing] of [[0,'The Cartographer','1'],[1,'Narrator','4']]){
+    const p=await boot(demo,link('person:mara',index));
+    assert.equal(p.$('instances').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(p.nodes().sort(),['movie:after-rain','person:mara']);
+    assert.deepEqual(p.links().sort(),['$.credits[0]','$.credits[1]']);
+    const inspector=p.$('inspector').textContent;
+    assert.match(inspector,/Instance edgeActedIn/);
+    assert(inspector.includes('role'+role));
+    assert(inspector.includes('billing_order'+billing));
+    await p.draw('schema');
+    assert(p.nodes().includes('Movie'));
+  }
+  const movie=await boot(demo,link('movie:after-rain',2));
+  assert.match(movie.$('inspector').textContent,/The Musician/);
+  const unrelated=await boot(demo,link('person:mara',2));
+  assert.match(unrelated.$('inspector').textContent,/Mara Chen/);
+  assert.doesNotMatch(unrelated.$('inspector').textContent,/Instance edge/);
+  const missing=await boot(demo,link('person:unknown',0));
+  assert.equal(missing.$('schema').getAttribute('aria-pressed'),'true');
+  const schema=await boot(demo,'#class=ActedIn');
+  assert.match(schema.$('inspector').textContent,/ActedIn/);
+}
+
 (async()=>{
-  await lineage();await filters();await film();
+  await lineage();await filters();await film();await filmLinks();
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Path preview, direction, filtered cycles, layers, parallel roles, saved and shared paths passed.');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>windows.forEach(w=>w.close()));

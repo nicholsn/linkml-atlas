@@ -2,6 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const graphs=JSON.parse($('data').textContent).map(AtlasGraph.unpack);
+const initialParams=new URLSearchParams(location.hash.slice(1));
 const {byId,short,value,layout,project,branchGroups,toggleBranch}=AtlasGraph;
 const {nodeText,fieldText,fieldLabel}=AtlasSubgraph;
 const svg=$('diagram'), surface=$('surface'), info=$('inspector');
@@ -151,7 +152,28 @@ function enter(index,initial=false){
       html($('notes'),'p','The embedded view could not be restored. Showing the default graph.');
     }
   }
-  selected=s.anchor?{node:s.anchor}:null;activeChange=null;rebuild();
+  selected=s.anchor?{node:s.anchor}:null;
+  if(initial&&!g.subgraph&&!views.embedded)applyInitialFocus(initialParams);
+  activeChange=null;rebuild();
+}
+// Resolve links against the opening dataset before the first layout. The
+// record anchors the neighborhood even when the inspector is showing an edge.
+function applyInitialFocus(params){
+  const record=params.get('record');
+  if(record&&g.instances.nodes.some(n=>n.id===record)){
+    const edgeId=params.get('edge');
+    const edge=edgeId&&g.instances.edges.find(e=>e.id===edgeId&&(e.source===record||e.target===record));
+    if(s.mode==='schema')s.schemaChoice=focusChoice();
+    Object.assign(s,{mode:'instances',anchor:record,hops:1,direction:'AUTO',solo:false,
+      flow:'both',predicates:edge?[edge.label]:null});
+    selected=edge?{edge:edge.id}:{node:record};
+    return;
+  }
+  const owner=params.get('class');
+  if(owner&&!params.has('field')&&s.mode==='schema'&&g.classes.some(c=>c.id===owner)){
+    Object.assign(s,{anchor:owner,hops:1,solo:false,flow:'both',predicates:null});
+    selected={node:owner};
+  }
 }
 function changeMode(mode,fromNode){
   if(g.subgraph||mode===s.mode)return;
@@ -1807,7 +1829,7 @@ enter(0,true);
 // Allow a documentation page to point at comparison classes or a field in a full,
 // single-schema explorer. Never change a saved drawing or a shared excerpt.
 if(!g.subgraph&&!views.embedded&&s.mode==='schema'){
-  const params=new URLSearchParams(graphs.length===1?location.hash.slice(1):'');
+  const params=graphs.length===1?initialParams:new URLSearchParams();
   const owner=params.get('class'),name=params.get('field');
   const anchor=selected?.node||s.anchor;
   if(params.has('matrix'))comparison.openMatrix(params.getAll('matrix'),anchor);
