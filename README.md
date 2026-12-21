@@ -2,7 +2,7 @@
 
 LinkML Atlas generates self-contained, interactive HTML for LinkML schemas and instance data. Explore class hierarchies and relationships, inspect attributes and constraints, and trace instance lineage a branch at a time. The viewer uses VOWL-inspired SVG with ELK and Cytoscape.js layouts and runs offline in a browser.
 
-[Open your own files](https://nicholsn.github.io/linkml-atlas/open/) · [Try the demo](https://nicholsn.github.io/linkml-atlas/demo.html) · [Browse the gallery](https://nicholsn.github.io/linkml-atlas/gallery/) · [Read the user guide](https://nicholsn.github.io/linkml-atlas/guide/)
+[Open your own files](https://www.nolan-nichols.com/linkml-atlas/open/) · [Try the demo](https://www.nolan-nichols.com/linkml-atlas/demo.html) · [Browse the gallery](https://www.nolan-nichols.com/linkml-atlas/gallery/) · [Read the user guide](https://www.nolan-nichols.com/linkml-atlas/guide/)
 
 - Compare classes side by side or in a clustered attribute matrix with adjustable similarity thresholds.
 - Filter relationship traversal by label, direction, and hop count. Expand individual branches and groups while preserving the rest of the view.
