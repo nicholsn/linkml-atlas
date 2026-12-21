@@ -1,0 +1,39 @@
+id: https://example.org/shelf
+name: shelf
+prefixes:
+  ex: https://example.org/shelf/
+  linkml: https://w3id.org/linkml/
+default_prefix: ex
+imports:
+  - linkml:types
+classes:
+  Shelf:
+    tree_root: true
+    attributes:
+      books:
+        range: Book
+        multivalued: true
+        inlined_as_list: true
+      authors:
+        range: Author
+        multivalued: true
+        inlined_as_list: true
+  Book:
+    attributes:
+      id:
+        identifier: true
+        range: string
+      name:
+        range: string
+        required: true
+      author:
+        range: Author
+        required: true
+  Author:
+    attributes:
+      id:
+        identifier: true
+        range: string
+      name:
+        range: string
+        required: true

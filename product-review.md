@@ -120,7 +120,7 @@ Two simulated personas reviewed the hierarchy mockups. The business owner needed
 
 **Revised design.** The owner could expand a field to read allowed choices and their meanings in place. The modeler could compare the global declaration with the [slot rules for each class](https://linkml.io/linkml/schemas/slots.html). The tree follows [LinkML `is_a` relationships](https://linkml.io/linkml/schemas/inheritance.html). Mixins and class-local fields have separate labels. **Back** retraces the review path, which can cross branches of the hierarchy.
 
-The dedicated browser opens first. **Beside graph** keeps the same tree available on wider screens for exploring the network. Use [Browse class and slot hierarchies](GUIDE.md#browse-class-and-slot-hierarchies) to repeat the checks in the [Film walkthrough](tests/hierarchy-viewer.cjs) and [gallery tests](tests/generalization-viewer.cjs).
+The dedicated browser opens first. **Beside graph** keeps the same tree available on wider screens for exploring the network. Use [Browse class and slot hierarchies](docs/how-to/trees.md) to repeat the checks in the [Film walkthrough](tests/hierarchy-viewer.cjs) and [gallery tests](tests/generalization-viewer.cjs).
 
 | Review question | Evidence for a decision |
 | --- | --- |
@@ -130,7 +130,7 @@ The dedicated browser opens first. **Beside graph** keeps the same tree availabl
 
 ## Evidence and next research
 
-Run [the review harness](tools/review.py) following [the setup instructions](GUIDE.md#reproduce-the-review). It regenerates the examples in a temporary copy, checks the [pinned inputs](examples/schemas/sources.json), runs the interaction and geometry suites and compares generated files byte for byte. [Measurements](gallery/measurements.json) cover 32 gallery drawings with zero measured node, header or badge overlaps and zero route intersections with unrelated boxes. Lines can still cross. A large overview can be unreadable at fit-to-screen scale.
+Run [the review harness](tools/review.py) following [the setup instructions](docs/how-to/reproduce.md). It regenerates the examples in a temporary copy, checks the [pinned inputs](examples/schemas/sources.json), runs the interaction and geometry suites and compares generated files byte for byte. [Measurements](gallery/measurements.json) cover 32 gallery drawings with zero measured node, header or badge overlaps and zero route intersections with unrelated boxes. Lines can still cross. A large overview can be unreadable at fit-to-screen scale.
 
 Browser spot checks covered MIxS season lookup, NMDC reference isolation and Back, and Acme path preview, application and export counts. The automated tests inspect the HTML and SVG generated for download and reopen files offline. They do not certify OS download dialogs, assistive technology, device coverage or readability at every zoom.
 

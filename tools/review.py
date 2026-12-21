@@ -34,6 +34,7 @@ def stage_pages(destination, build, viewers, references):
     """Assemble the public site from the verified build and selected source files."""
     from pages_chrome import with_navigation
     from pages_guide import render_guide
+    from check_guide import check_guide
 
     destination.mkdir(parents=True, exist_ok=False)
 
@@ -68,7 +69,10 @@ def stage_pages(destination, build, viewers, references):
         gallery = gallery.replace(f'href="../{name}"',
                                   f'href="https://github.com/nicholsn/linkml-atlas/blob/main/{name}"')
     page(gallery, "gallery/index.html")
-    page(render_guide(ROOT, destination), "guide/index.html")
+    copy(ROOT / "pages/guide.css", "guide/guide.css")
+    for name, content in render_guide(ROOT, destination):
+        page(content, name)
+    check_guide(destination)
 
 
 def main():
@@ -86,7 +90,7 @@ def main():
     env["NODE_PATH"] = os.pathsep.join(map(str, paths))
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for folder in ("examples", "profiles", "tools", "tests", "vendor", "pages"):
+        for folder in ("examples", "profiles", "tools", "tests", "vendor", "pages", "docs"):
             shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
         for pattern in ("*.py", "*.js", "*.css", "viewer.html", "LICENSE", "NOTICE"):
             for source in ROOT.glob(pattern):
@@ -145,6 +149,7 @@ def main():
                 shutil.copy2(root / name, ROOT / name)
         if args.pages_dir:
             stage_pages(args.pages_dir, root, viewers, built)
+            run("node", "tests/pages/guide.cjs", args.pages_dir.resolve())
 
 
 if __name__ == "__main__":

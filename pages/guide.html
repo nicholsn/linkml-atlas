@@ -3,13 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>User guide · LinkML Atlas</title>
-  <link rel="stylesheet" href="../site.css">
+  <title>@@TITLE@@ · LinkML Atlas</title>
+  <link rel="stylesheet" href="@@ROOT@@../site.css">
+  <link rel="stylesheet" href="@@ROOT@@guide.css">
+  <script src="@@ROOT@@guide.js" defer></script>
 </head>
 <body>
-  <main class="guide">
-    <!-- guide -->
-    <footer><a href="../">Back to LinkML Atlas</a><a href="https://linkml.io/linkml/">LinkML documentation</a></footer>
-  </main>
+  <div class="guide-shell" data-page="@@KIND@@">
+    <div class="guide-tools">
+      <nav class="crumb" aria-label="Breadcrumb"><!-- crumb --></nav>
+      <div class="search" role="search" hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5.5 5.5"/></svg>
+        <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" aria-controls="results">
+        <div id="results" hidden></div>
+        <span id="result-count" class="sr" role="status"></span>
+      </div>
+    </div>
+    <div class="guide-layout">
+      <!-- sidebar -->
+      <!-- contents -->
+      <main class="guide" id="article">
+        <!-- guide -->
+      </main>
+    </div>
+    <footer><a href="@@ROOT@@../">Back to LinkML Atlas</a><a href="@@ROOT@@">User guide</a><a href="https://linkml.io/linkml/">LinkML documentation</a><a href="@@ROOT@@reference/notices/">Sources and notices</a></footer>
+  </div>
 </body>
 </html>

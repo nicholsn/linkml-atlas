@@ -1,0 +1,10 @@
+books:
+  - id: b1
+    name: Winter Light
+    author: a1
+  - id: b2
+    name: River Walk
+    author: a1
+authors:
+  - id: a1
+    name: Ada Park

@@ -4,7 +4,7 @@ LinkML Atlas generates self-contained, interactive HTML for LinkML schemas and i
 
 [Open your own files](https://www.nolan-nichols.com/linkml-atlas/open/) · [Try the demo](https://www.nolan-nichols.com/linkml-atlas/demo.html) · [Browse the gallery](https://www.nolan-nichols.com/linkml-atlas/gallery/) · [Read the user guide](https://www.nolan-nichols.com/linkml-atlas/guide/)
 
-- [Browse class and slot trees](GUIDE.md#browse-class-and-slot-hierarchies) and [synchronize selections with the graph](GUIDE.md#keep-the-tree-and-graph-in-sync). See where each rule comes from and whether to supply a value, a choice, a linked record or an embedded record.
+- [Browse class and slot trees](docs/how-to/trees.md) and [synchronize selections with the graph](docs/how-to/trees.md#keep-the-tree-and-graph-in-sync). See where each rule comes from and whether to supply a value, a choice, a linked record or an embedded record.
 - Compare classes side by side or in a clustered attribute matrix with adjustable similarity thresholds.
 - Filter relationship traversal by label, direction, and hop count. Expand individual branches and groups while preserving the rest of the view.
 - Save a view with its positions and filters, or preview a shareable excerpt with selected nodes, links, properties, and expandable groups.
@@ -12,6 +12,8 @@ LinkML Atlas generates self-contained, interactive HTML for LinkML schemas and i
 ![Film schema showing classes and relationships](figures/movie.svg)
 
 ## Quick start
+
+To try Atlas in a browser, [inspect two credits for one actor](docs/tutorials/film.md), [open a small library dataset](docs/tutorials/local-files.md), [trace a metric to a source field](docs/tutorials/lineage.md) or [compare 13 MIxS checklists](docs/tutorials/checklists.md).
 
 Use Python 3.12 to generate the viewer and open `demo.html` in a browser.
 
@@ -36,7 +38,7 @@ npm ci
 
 Open `gallery/index.html` for Biolink, NMDC, MIxS, and the LinkML metamodel. Open `acme.html` to explore the LOKF Acme Knowledge Bundle. The repository includes the source inputs and reference figures. The standalone HTML examples are generated locally. To run the checks alone, omit `--write-examples`.
 
-For CLI options, profiles, and export behavior, see the [Atlas guide](GUIDE.md). For gallery findings and model coverage, see the [schema evaluation](generalization.md). Third-party attributions and licenses are listed in [Sources and notices](GUIDE.md#sources-and-notices).
+For CLI options, profiles, and export behavior, see the [Atlas guide](GUIDE.md). For gallery findings and model coverage, see the [schema evaluation](generalization.md). Third-party attributions and licenses are listed in [Sources and notices](docs/reference/notices.md).
 
 ## License
 

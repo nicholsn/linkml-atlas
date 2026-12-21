@@ -37,15 +37,6 @@ button:disabled { opacity: .65; cursor: wait; }
 #viewer { display: block; width: 100%; height: max(42rem, 80vh); border: 1px solid var(--atlas-line); border-radius: 8px; background: #fff; }
 #status { font-weight: 650; }
 #details { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; }
-.guide { max-width: 59rem; overflow-wrap: anywhere; }
-.guide h2 { margin-top: 2.5rem; }
-.guide [id] { scroll-margin-top: 6.5rem; }
-.guide img { max-width: 100%; height: auto; }
-.guide pre { overflow: auto; padding: 1rem; background: #edf4f4; border-radius: 7px; }
-.guide table { border-collapse: collapse; display: block; max-width: 100%; overflow: auto; }
-.guide td, .guide th { border: 1px solid var(--atlas-line); padding: .4rem .6rem; text-align: left; }
-.guide hr { border: 0; border-top: 1px solid var(--atlas-line); }
-.guide .toc ul { padding-left: 1.4rem; }
 
 @media (max-width: 790px) {
   .hero { grid-template-columns: minmax(0, 1fr); }

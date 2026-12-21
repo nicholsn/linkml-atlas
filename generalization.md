@@ -2,7 +2,7 @@
 
 [Build the interactive examples](README.md#build-the-examples) to open the HTML files named below.
 
-[Open the offline gallery](gallery/index.html) · [Measurements](gallery/measurements.json) · [Profile configuration](GUIDE.md#configure-a-visualization-profile)
+[Open the offline gallery](gallery/index.html) · [Measurements](gallery/measurements.json) · [Profile configuration](docs/how-to/profiles.md)
 
 All four release schemas loaded without editing the source YAML. The tested profiles pick a starting class, layout and trace. Running the same inputs with `--profile none` produced identical normalized classes, fields, relationships, global slot catalogs and warning lists. Each file contains the full projection, so readers can go beyond the opening view.
 
@@ -21,7 +21,7 @@ The main difference is what a useful diagram needs to show. Biolink has an indep
 
 ¹ Each use of a slot on a class counts once, including inherited and class-valued slots. A reference declared on an ancestor generally has just one arrow. Collection-only roots stay searchable and are left out of the overview.
 
-² A global slot is counted here when no class uses its declaration. A class-local attribute with the same name has its own entry. The [slot tree](GUIDE.md#browse-class-and-slot-hierarchies) shows the hierarchy, declared endpoints and class-specific rules.
+² A global slot is counted here when no class uses its declaration. A class-local attribute with the same name has its own entry. The [slot tree](docs/how-to/trees.md) shows the hierarchy, declared endpoints and class-specific rules.
 
 ### Biolink
 
@@ -39,7 +39,7 @@ Many combinations share the same initial words. Atlas wraps class names across u
 
 #### Matrix of all 13 checklists
 
-Interactive matrix (`gallery/mixs-matrix.html`) · [Full SVG](gallery/mixs-matrix.svg) · [CSV](gallery/mixs-matrix.csv) · [Controls and generation](GUIDE.md#compare-multiple-classes-in-a-matrix)
+Interactive matrix (`gallery/mixs-matrix.html`) · [Full SVG](gallery/mixs-matrix.svg) · [CSV](gallery/mixs-matrix.csv) · [Controls and generation](docs/how-to/compare.md#compare-multiple-classes-in-a-matrix)
 
 The preset contains the 13 direct subclasses of `Checklist` in MIxS 7.0.1. Environmental extensions and combined classes remain available through the picker. Of 116 distinct fields, 27 are shared by all 13 checklists, 10 are required everywhere and 11 occur in only one checklist. Counting absent cells as a status, 94 fields vary. Restricting the test to classes that define each field leaves 43 fields with mixed statuses.
 
@@ -58,9 +58,9 @@ The 1,508 cells each have one status. The field counts overlap. For example, `nu
 
 #### Checklist and field clusters
 
-Collapsible overview (`gallery/mixs-overview.html`) · [Overview SVG](gallery/mixs-overview.svg) · Expanded trees (`gallery/mixs-clustered.html`) · [Controls and algorithm](GUIDE.md#cluster-matrix-rows-and-columns)
+Collapsible overview (`gallery/mixs-overview.html`) · [Overview SVG](gallery/mixs-overview.svg) · Expanded trees (`gallery/mixs-clustered.html`) · [Controls and algorithm](docs/how-to/compare.md#cluster-matrix-rows-and-columns)
 
-With shared presence and [similarity cuts](GUIDE.md#collapse-and-expand-matrix-groups) of 50% for fields and 70% for checklists, the 116 × 13 matrix fits into 11 rows × 6 columns. Each cut includes joins whose average similarity reaches the threshold. Select **28/40** where the eight fields including `encoded_traits` meet the five MIGS checklists. Of those 40 cells, 3 are required, 13 recommended, 12 optional and 12 absent. Expand either axis to inspect the original fields or checklists. The [cut controls test](tests/cut-viewer.cjs) exercises the interactive overview.
+With shared presence and [similarity cuts](docs/how-to/compare.md#collapse-and-expand-matrix-groups) of 50% for fields and 70% for checklists, the 116 × 13 matrix fits into 11 rows × 6 columns. Each cut includes joins whose average similarity reaches the threshold. Select **28/40** where the eight fields including `encoded_traits` meet the five MIGS checklists. Of those 40 cells, 3 are required, 13 recommended, 12 optional and 12 absent. Expand either axis to inspect the original fields or checklists. The [cut controls test](tests/cut-viewer.cjs) exercises the interactive overview.
 
 These results use all 116 fields and all 13 direct checklist classes. The matrix shows the same data in both modes. The definition of a match changes.
 
@@ -89,7 +89,7 @@ The interactive comparison (`gallery/mixs-comparison.html`) uses the LinkML Runt
 - **MIGS bacteria and MIGS eukaryote** each have 59 fields. Bacteria requires `num_replicons` and `ref_biomaterial`, which are optional for eukaryote. Bacteria alone has `encoded_traits` and `rel_to_oxygen`. Eukaryote alone has `ploidy` and `propagation`.
 - **MIMS + Soil and MIMS + Water** differ on just one shared field. Expand `elev` to see how Soil requires elevation while Water and the MIMS mixin recommend it. The two combined classes have 98 and 125 fields respectively.
 
-The [rule tests](tests/class-rules.cjs) exercise all 78 pairs among the 13 direct subclasses of `Checklist`. Across those pairs, the only observed differences in shared rules were required status with its associated cardinality, and recommendation. The [viewer tests](tests/class-comparison.cjs) cover filtering, class-valued fields, row inspection, inheritance, swaps, CSV downloads and shared excerpts. See [matching rules and limits](GUIDE.md#compare-classes-side-by-side).
+The [rule tests](tests/class-rules.cjs) exercise all 78 pairs among the 13 direct subclasses of `Checklist`. Across those pairs, the only observed differences in shared rules were required status with its associated cardinality, and recommendation. The [viewer tests](tests/class-comparison.cjs) cover filtering, class-valued fields, row inspection, inheritance, swaps, CSV downloads and shared excerpts. See [matching rules and limits](docs/how-to/compare.md#compare-classes-side-by-side).
 
 ### LinkML metamodel
 
