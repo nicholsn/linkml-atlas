@@ -1,162 +1,268 @@
-// Global declarations are independent of induced class attributes. Keep
-// them out of the graph traversal, layouts and shared subgraph exports.
+// One tree and one navigation history for the full browser and the graph dock.
 const AtlasSlots=(()=>{
-  function catalog({$,html,button,go,showUses,preferred}){
-    const opener=$('slotsBtn'),dialog=$('slotsDialog'),query=$('slotSearch'),list=$('slotList');
-    const info=$('slotInformation'),title=$('slotTitle'),back=$('slotBack');
-    const unbound=$('slotUnbound'),all=$('slotAll');
-    const slots=new Map(),history=[],owners=new Map();
-    const compact=text=>String(text??'').toLowerCase().replace(/[\s_-]+/g,'');
-    let classes,entries=[],matches=[],current,onlyUnbound;
-
-    function setGraph(graph){
+  const {index,filter,ancestors}=AtlasHierarchy;
+  function catalog({$,html,button,go,fieldDetails,preferred}){
+    const dialog=$('slotsDialog'),query=$('slotSearch'),list=$('slotList'),picker=$('slotPicker');
+    const dock=$('treeDock'),details=$('slotDetails'),title=$('slotTitle'),back=$('slotBack');
+    const range=$('treeRange'),tabs={classes:$('classTree'),slots:$('slotTree')};
+    const scopes={all:$('slotAll'),local:$('slotLocal'),unbound:$('slotUnbound')};
+    let graph,model,state,result,rows,renderDetails,lastFocus;
+    const screens=new Map(),history=[];
+    function setGraph(next){
       if(dialog.open)dialog.close();
-      list.replaceChildren();info.replaceChildren();title.textContent='';
-      slots.clear();history.length=0;current=null;matches=[];
-      classes=new Set(graph.classes.map(c=>c.id));
-      const declarations=graph.subgraph?[]:graph.slotVocabulary||[];
-      owners.clear();
-      if(declarations.length)for(const c of graph.classes)for(const a of c.attributes){
-        if(!owners.has(a.name))owners.set(a.name,[]);
-        owners.get(a.name).push(c.id);
-      }
-      opener.hidden=!declarations.length;
-      entries=declarations.map((slot,i)=>{
-        const entry={slot,id:'slotOption'+i,children:[],users:[],
-          text:[slot.name,slot.label,slot.domain,slot.range].map(compact).join(' ')};
-        slots.set(slot.name,entry);
-        return entry;
-      }).sort((a,b)=>a.slot.name.localeCompare(b.slot.name));
-      for(const {slot} of entries){
-        slots.get(slot.isA)?.children.push(slot.name);
-        for(const name of slot.mixins||[])slots.get(name)?.users.push(slot.name);
-      }
-      const n=entries.filter(e=>e.slot.unbound).length;
-      unbound.querySelector('span').textContent=n;
-      unbound.disabled=!n;onlyUnbound=!!n;
-      all.querySelector('span').textContent=entries.length;
-      opener.title='Browse global slot declarations and their hierarchy';
-      query.value='';
+      undock();
+      graph=next;model=state=result=rows=renderDetails=lastFocus=null;
+      screens.clear();history.length=0;
+      list.replaceChildren();$('slotInformation').replaceChildren();$('dockSummary').replaceChildren();
+      query.value=title.textContent='';
+      const hidden=!!graph.subgraph;
+      $('classesBtn').hidden=hidden||!graph.classes.length;
+      $('slotsBtn').hidden=hidden||!(graph.slotVocabulary?.length||graph.classes.some(c=>c.attributes?.length));
+      $('treeTools').hidden=$('classesBtn').hidden&&$('slotsBtn').hidden;
     }
-
-    function endpoint(parent,label,name){
-      const box=html(parent,'div');
-      html(box,'small',label);
-      if(classes.has(name)){
-        const link=button(box,name,()=>{dialog.close();go(name)},'jump');
-        link.title='Focus class '+name;
-      }else html(box,'span',name||'Unspecified');
-    }
-    function relation(label,names){
-      if(!names.length)return;
-      const section=html(info,'section');
-      html(section,'h4',label,'section-title');
-      for(const name of names){
-        const target=slots.get(name);
-        if(!target){html(section,'span',name);continue}
-        button(section,name,()=>{
-          history.push({entry:current,query:query.value,onlyUnbound});
-          if(!matches.includes(target)){
-            query.value='';
-            if(!target.slot.unbound)onlyUnbound=false;
-          }
-          filter(target);title.focus();
-        },'jump');
+    function start(){
+      if(model)return;
+      model=index(graph);
+      renderDetails=AtlasHierarchyDetails.create({$,html,button,model,fieldDetails,preferred,navigate});
+      for(const [tab,el] of Object.entries(tabs)){
+        el.querySelector('span').textContent=model[tab].size;
+        el.disabled=!model[tab].size;
       }
+      const values=[...model.slots.values()];
+      scopes.local.hidden=!values.some(e=>e.owner);
+      scopes.unbound.hidden=!values.some(e=>e.data.unbound);
+      for(const opt of range.options)opt.disabled=!!opt.value&&!values.some(e=>e.kind===opt.value);
     }
-    function choose(entry){
-      current?.row.setAttribute('aria-selected','false');
-      current=entry;
-      info.replaceChildren();$('slotDetails').scrollTop=0;
-      back.hidden=!history.length;
-      if(!entry){
-        list.removeAttribute('aria-activedescendant');
-        $('slotStatus').textContent='';
-        title.textContent='No matching slots';
-        html(info,'p','Try a shorter search or switch to All slots.');
-        return;
-      }
-      const {slot,row,id,children,users}=entry;
-      row.setAttribute('aria-selected','true');
-      list.setAttribute('aria-activedescendant',id);
-      row.scrollIntoView?.({block:'nearest'});
-      $('slotStatus').textContent=slot.unbound?'Unbound slot':'Class slot';
-      title.textContent=slot.label||slot.name;
-      if(title.textContent!==slot.name)html(info,'code',slot.name);
-      if(slot.unbound)html(info,'p','No class in this schema uses this slot, even through inheritance.','slotNote');
-      if(slot.description)html(info,'p',slot.description);
-      const ends=html(info,'div',null,'slotEnds');
-      endpoint(ends,'Declared domain',slot.domain);
-      endpoint(ends,'Declared range',slot.range);
-      const uses=owners.get(slot.name);
-      if(uses?.length){
-        button(info,'View field on '+uses.length+(uses.length===1?' class':' classes'),()=>{
-          const active=preferred();
-          dialog.close();showUses(slot.name,uses.includes(active)?active:uses[0]);
-        },'jump').id='slotUses';
-      }
-      relation('Parent slot',slot.isA?[slot.isA]:[]);
-      relation('Mixins',slot.mixins||[]);
-      relation('Child slots',children);
-      relation('Used as a mixin by',users);
+    function fresh(tab){
+      return {tab,query:'',range:'',scope:'all',expanded:new Set(),current:null,
+        field:'',fieldKind:'',required:false,open:null};
     }
-    function filter(preferred){
-      const q=query.value.trim().toLowerCase(),key=compact(q);
-      unbound.setAttribute('aria-pressed',onlyUnbound);
-      all.setAttribute('aria-pressed',!onlyUnbound);
-      matches=entries.filter(e=>(!onlyUnbound||e.slot.unbound)&&e.text.includes(key));
+    function remember(){
+      if(!state)return;
+      const snapshot={...state,expanded:new Set(state.expanded),top:list.scrollTop,
+        detailTop:dock.hidden?details.scrollTop:state.detailTop};
+      screens.set(state.tab,snapshot);
+      history.push(snapshot);
+      if(history.length>64)history.shift();
+    }
+    function restore(snapshot){
+      state={...snapshot,expanded:new Set(snapshot.expanded)};
+      refresh();
+      list.scrollTop=snapshot.top;details.scrollTop=snapshot.detailTop||0;
+      if(dock.hidden)delete state.detailTop;
+    }
+    function navigate(entry,open=null){
+      if(!entry)return;
+      remember();
+      const tab=entry.map===model.classes?'classes':'slots';
+      const old=screens.get(tab);
+      state=fresh(tab);
+      if(old)state.expanded=new Set(old.expanded);
+      state.open=open;
+      refresh(entry);
+      if(dialog.open)focusDetails();
+    }
+    function focusDetails(){
+      (details.querySelector('.treeActive .treeField')||title).focus({preventScroll:true});
+    }
+    function switchTree(tab){
+      if(state?.tab===tab)return;
+      remember();
+      if(screens.has(tab))restore(screens.get(tab));
+      else{
+        state=fresh(tab);
+        refresh(tab==='classes'?model.classes.get(preferred()):null);
+      }
+      query.focus();
+    }
+    function refresh(target=state.current,filtering=false){
+      const isClass=state.tab==='classes';
+      query.value=state.query;range.value=state.range;
+      query.placeholder=isClass?'Find a class or URI':'Find a slot, domain or range';
+      query.setAttribute('aria-label',query.placeholder);
+      list.setAttribute('aria-label',isClass?'Class hierarchy':'Slot hierarchy');
+      $('treeFilters').hidden=isClass;
+      for(const [tab,el] of Object.entries(tabs))el.setAttribute('aria-pressed',tab===state.tab);
+      for(const [key,el] of Object.entries(scopes))el.setAttribute('aria-pressed',key===state.scope);
+      result=filter(model[state.tab],state);
+      if(filtering)state.expanded=new Set(result.parents);
+      state.current=result.included.has(target)?target:result.first;
+      if(state.current)for(const parent of ancestors(state.current))state.expanded.add(parent);
+      const count=result.hits.size;
+      $('slotMatches').textContent=count+(count===1?' match':' matches')+
+        (result.included.size>count?' + parents':'');
+      $('treeExpand').hidden=$('treeCollapse').hidden=!result.parents.size;
+      draw();
+    }
+    function applyFilter(){
+      const {tab,scope,current}=state;
+      state={...fresh(tab),scope,query:query.value,range:range.value};
+      const filtering=!!(state.query||state.scope!=='all'||state.range);
+      refresh(filtering?null:current,filtering);
+    }
+    function draw(reveal=true){
+      const top=list.scrollTop;
       const fragment=document.createDocumentFragment();
-      for(const e of matches){
-        if(!e.row){
-          e.row=html(fragment,'div',e.slot.name);
-          e.row.id=e.id;e.row.setAttribute('role','option');e.row.setAttribute('aria-selected','false');
-          if(e.slot.label&&e.slot.label!==e.slot.name)html(e.row,'small',e.slot.label);
-          e.row.onclick=()=>{list.focus();choose(e)};
-        }else fragment.append(e.row);
+      rows=[];
+      function add(entry,level){
+        const parent=result.parents.has(entry),expanded=parent&&state.expanded.has(entry);
+        const row=html(fragment,'div',null,'treeRow');
+        rows.push(entry);
+        row.id=entry.id;row.dataset.name=entry.name;
+        row.style.setProperty('--depth',Math.min(level-1,10));
+        row.setAttribute('role','treeitem');
+        row.setAttribute('aria-level',level);
+        row.setAttribute('aria-selected',entry===state.current);
+        if(parent)row.setAttribute('aria-expanded',expanded);
+        if(!result.hits.has(entry))row.classList.add('treeContext');
+        const toggle=html(row,'span',parent?(expanded?'⌄':'›'):'','treeToggle');
+        toggle.setAttribute('aria-hidden','true');
+        if(parent)toggle.title=expanded?'Collapse':'Expand';
+        const name=html(row,'span',entry.name,'treeName');
+        if(entry.owner)html(name,'small',entry.owner+' · local');
+        else if(entry.data.label!==entry.name)html(name,'small',entry.data.label);
+        if(entry.kind)html(row,'span',AtlasHierarchyDetails.names[entry.kind],'rangeTag '+entry.kind);
+        else if(entry.data.mixin)html(row,'small','Mixin');
+        else if(parent)html(row,'small',String(entry.children.length));
+        row.onclick=event=>{
+          list.focus({preventScroll:true});
+          if(parent&&event.target===toggle){branch(entry,!expanded);return}
+          choose(entry,true);
+          if(!dock.hidden&&state.tab==='classes')go(entry.name);
+        };
+        if(expanded)for(const child of entry.children)if(result.included.has(child))add(child,level+1);
       }
+      for(const root of result.roots)add(root,1);
+      if(!rows.length)html(fragment,'p','No results. Try a shorter search or clear your filters.');
       list.replaceChildren(fragment);
-      $('slotMatches').textContent=matches.length+(matches.length===1?' result':' results');
-      choose(matches.includes(preferred)?preferred:matches.find(e=>e.slot.name.toLowerCase()===q)||
-        matches.find(e=>compact(e.slot.name)===key)||matches[0]);
+      if(reveal)update();
+      else list.scrollTop=top;
     }
-    function show(slot){
-      if(!entries.length)return;
-      const target=slots.get(typeof slot==='string'?slot:slot?.name);
-      if(target){
-        history.length=0;query.value='';onlyUnbound=!!target.slot.unbound;
+    function branch(entry,expand){
+      if(expand)state.expanded.add(entry);
+      else{
+        state.expanded.delete(entry);
+        if(ancestors(state.current).includes(entry))choose(entry);
       }
+      draw(false);
+    }
+    function choose(entry,save=false){
+      if(!entry||entry===state.current)return;
+      if(save)remember();
+      $(state.current?.id)?.setAttribute('aria-selected','false');
+      Object.assign(state,{current:entry,field:'',fieldKind:'',required:false,open:null});
+      if(!dock.hidden)state.detailTop=0;
+      update();
+    }
+    function update(){
+      const current=state.current;
+      const prev=history.at(-1)?.current;
+      back.hidden=!history.length;
+      back.title=prev?'Back to '+prev.name:'Back';
+      if(current){
+        const row=$(current.id);
+        row.setAttribute('aria-selected','true');
+        list.setAttribute('aria-activedescendant',row.id);
+        row.scrollIntoView?.({block:'nearest'});
+      }else list.removeAttribute('aria-activedescendant');
+      if(dock.hidden){
+        details.scrollTop=0;
+        renderDetails(state);
+      }else{
+        state.detailTop??=0;
+        const box=$('dockSummary');box.replaceChildren();
+        if(!current)return;
+        html(box,'strong',current.name);
+        if(state.tab==='slots'){
+          html(box,'small',(current.range||'Unspecified')+' · '+current.uses.length+(current.uses.length===1?' class use':' class uses'));
+          button(box,'Slot details →',full,'jump');
+        }else button(box,'Show in graph →',()=>go(current.name),'jump');
+      }
+    }
+    function full(){
+      const top=list.scrollTop;
+      undock();
+      if(!dialog.open)dialog.showModal();
+      update();list.scrollTop=top;details.scrollTop=state.detailTop||0;
+      delete state.detailTop;
+      query.focus();
+    }
+    function undock(){
+      if(dock.hidden)return;
+      dock.hidden=true;
+      dialog.insertBefore(picker,details);
+    }
+    function show(slot,tab='slots'){
+      if(graph.subgraph)return;
+      start();
+      const target=slot&&model.slot(slot.name);
+      const focus=preferred();
+      if(target||!$('results').hidden)$('search').focus({preventScroll:true});
       $('results').hidden=true;
-      if(!dialog.open){
-        // The main search result that launched us is hidden now. Return
-        // focus to its search field when the native dialog closes.
-        if(target)$('search').focus({preventScroll:true});
-        dialog.showModal();
-      }
-      filter(target||current);
+      if(!dock.hidden&&state.tab===tab&&!target){full();return}
+      undock();
+      if(!dialog.open)dialog.showModal();
+      if(target)navigate(target);
+      else if(tab==='classes'&&model.classes.has(focus)&&lastFocus!==focus&&state?.current!==model.classes.get(focus)){
+        navigate(model.classes.get(focus));
+      }else if(state?.tab===tab&&state.detailTop!=null){
+        full();
+      }else switchTree(tab);
+      lastFocus=focus;
       if(target)title.focus();else query.focus();
     }
-    opener.onclick=()=>show();
+    $('classesBtn').onclick=()=>show(null,'classes');
+    $('slotsBtn').onclick=()=>show();
     $('closeSlots').onclick=()=>dialog.close();
-    back.onclick=()=>{
-      const previous=history.pop();
-      onlyUnbound=previous.onlyUnbound;query.value=previous.query;
-      filter(previous.entry);title.focus();
+    $('treeShowGraph').onclick=()=>{dialog.close();go(state.current.name)};
+    $('dockTree').onclick=()=>{
+      const top=list.scrollTop;
+      state.detailTop=details.scrollTop;
+      dialog.close();
+      dock.hidden=false;dock.append(picker);
+      update();list.scrollTop=top;list.focus();
     };
-    query.oninput=()=>{history.length=0;filter()};
-    for(const toggle of [unbound,all])toggle.onclick=()=>{
-      onlyUnbound=toggle===unbound;history.length=0;filter(current);
+    $('fullTree').onclick=full;
+    $('closeDock').onclick=()=>{undock();$('classesBtn').focus()};
+    window.matchMedia?.('(max-width: 980px)').addEventListener('change',e=>{
+      if(e.matches&&!dock.hidden)full();
+    });
+    back.onclick=()=>{restore(history.pop());focusDetails()};
+    query.oninput=range.onchange=applyFilter;
+    for(const [tab,el] of Object.entries(tabs))el.onclick=()=>switchTree(tab);
+    for(const [key,el] of Object.entries(scopes))el.onclick=()=>{state.scope=key;applyFilter()};
+    $('treeExpand').onclick=()=>{state.expanded=new Set(result.parents);draw(false)};
+    $('treeCollapse').onclick=()=>{
+      state.expanded.clear();
+      const root=ancestors(state.current)[0];
+      if(root)choose(root);
+      draw(false);
     };
+    function activate(){
+      if(!dock.hidden){
+        if(state.tab==='classes')go(state.current.name);else full();
+      }else title.focus();
+    }
     query.onkeydown=event=>{
-      if(!current)return;
+      if(!state.current)return;
       if(event.key==='ArrowDown'){event.preventDefault();list.focus()}
-      if(event.key==='Enter'){event.preventDefault();title.focus()}
+      if(event.key==='Enter'){event.preventDefault();activate()}
     };
     list.onkeydown=event=>{
-      if(!current)return;
-      const i=matches.indexOf(current),last=matches.length-1;
-      const move={ArrowDown:Math.min(i+1,last),ArrowUp:Math.max(i-1,0),Home:0,End:last};
-      if(Object.hasOwn(move,event.key)){event.preventDefault();choose(matches[move[event.key]])}
-      if(event.key==='Enter'||event.key===' '){event.preventDefault();title.focus()}
+      const item=state.current;
+      if(!item)return;
+      const i=rows.indexOf(item);
+      const actions={
+        ArrowDown:()=>choose(rows[i+1]),ArrowUp:()=>choose(rows[i-1]),
+        Home:()=>choose(rows[0]),End:()=>choose(rows.at(-1)),
+        ArrowLeft:()=>state.expanded.has(item)?branch(item,false):choose(item.parent),
+        ArrowRight:()=>{
+          if(!result.parents.has(item))return;
+          if(state.expanded.has(item))choose(rows[i+1]);else branch(item,true);
+        },
+        Enter:activate,' ':activate
+      };
+      if(Object.hasOwn(actions,event.key)){event.preventDefault();actions[event.key]()}
     };
     return {setGraph,show};
   }

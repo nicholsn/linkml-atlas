@@ -1853,8 +1853,11 @@ $('compareClasses').onclick=()=>{
   closeFilters();menu(false);$('results').hidden=true;
   comparison.open(selected?.node||s.anchor);
 };
-const catalog=AtlasSlots.catalog({$,html,button,go:focusClass,
-  showUses:(name,owner)=>fieldDetails.show(owner,name),preferred:()=>selected?.node||s.anchor});
+const catalog=AtlasSlots.catalog({$,html,button,go:focusClass,fieldDetails,
+  preferred:()=>{
+    const id=selected?.node||s.anchor;
+    return s.mode==='instances'?view?.nodes.find(n=>n.id===id)?.classId:id;
+  }});
 for(const [key,[title]] of Object.entries(AtlasNetwork.modes))html($('networkOptions'),'option',title).value=key;
 graphs.forEach((graph,i)=>{
   const version=graph.profile?.release||graph.version;

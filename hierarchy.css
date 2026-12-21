@@ -1,0 +1,142 @@
+/* The same picker moves between a full-size browser and the graph sidebar. */
+#treeTools{display:inline-flex;align-items:center;border:1px solid #c9d8d7;color:var(--accent);border-radius:8px}
+#treeTools button{padding:7px 9px}
+#treeTools button+button{border-left-color:#d7e3e2;border-radius:0 7px 7px 0}
+header:has(#treeTools:not([hidden])){flex-wrap:wrap}
+#slotsDialog{
+  width:min(1190px,96vw);height:min(880px,93dvh);max-width:none;max-height:none;
+  padding:0;color:inherit;border:1px solid #d4e1e0;border-radius:15px;
+  box-shadow:0 20px 74px #12353647;overflow:hidden;
+}
+#slotsDialog::backdrop{background:#0d30396b}
+#slotsDialog[open]{display:grid;grid-template-columns:clamp(274px,29%,348px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#treeHeading,#treeCounts,#treeActions,#dockHead,.treeRowTools,.treeInlineLinks{display:flex;align-items:center;gap:8px}
+#treeHeading{grid-column:1/-1;border-bottom:1px solid var(--line);padding:12px 15px 12px 21px}
+#slotsHeading{font-size:20px;letter-spacing:-.55px;margin-right:8px}
+#dockTree{margin-left:auto;color:var(--accent);border-color:#c9d8d7}
+#closeSlots,#closeDock{font-size:23px;font-weight:400;line-height:1;padding:5px 8px;color:#3b5860}
+#slotPicker,#slotDetails,#treeDock{min-width:0;min-height:0;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+#slotPicker{display:flex;flex-direction:column;background:#f6f9f9;padding:17px 14px 11px;gap:10px;border-right:1px solid var(--line)}
+#slotPicker .segment{display:flex;flex-shrink:0}
+#slotPicker .segment button{flex:1;gap:6px;padding:6px 4px;font-size:13px}
+#slotPicker .segment span{font-size:11px;font-weight:450}
+#slotPicker .segment [aria-pressed=true],.requireFilter[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 3px #2149401c}
+#slotSearch,#treeFieldSearch,#slotDetails select,#treeRange{width:100%;min-width:0;padding:8px 10px;font-size:13px;line-height:1.4;color:inherit;background:white;border:1px solid #cbdad9;border-radius:7px}
+#treeFilters{display:grid;gap:9px}
+#treeFilters .segment button{font-size:12px;padding:5px 3px}
+#treeCounts{gap:2px;flex-wrap:wrap}
+#slotMatches{margin-right:auto}
+#treeCounts button{font-size:11.5px;padding:3px;color:var(--accent)}
+#slotList{min-height:72px;flex:1;overflow:auto;scrollbar-width:thin;border-radius:7px;overscroll-behavior:contain}
+#slotList p{padding:8px}
+.treeRow{display:flex;align-items:center;min-height:35px;padding:5px 6px 5px calc(14px * var(--depth));font-size:13px;gap:4px;border-radius:6px;cursor:pointer;color:#24414b}
+.treeRow:hover{background:#eaf2f2}
+.treeRow[aria-selected=true]{color:#066659;font-weight:650;background:var(--wash);box-shadow:inset 3px 0 #098372}
+.treeRow.treeContext:not([aria-selected=true]){color:#647b83}
+.treeName{flex:1;min-width:0}
+.treeName small{display:block;font-weight:400}
+.treeRow .treeToggle{display:grid;place-items:center;flex:none;width:23px;height:25px;font-size:19px;font-weight:550;border-radius:5px;line-height:1}
+.treeRow[aria-expanded=true] .treeToggle{line-height:.7;padding-bottom:5px}
+.treeRow[aria-expanded] .treeToggle:hover{background:#d4e5e3;color:#09574b}
+.rangeTag{font-size:11px;font-weight:600;line-height:1.35;padding:3px 6px;color:#526973;background:#eaf0f1;border-radius:5px;display:inline-block}
+.rangeTag.literal{color:#305984;background:#e7f1ff}
+.rangeTag.object{color:#09685d;background:#ddf3eb}
+.rangeTag.enum{color:#6a478e;background:#f2ebff}
+#slotDetails{padding:16px 24px 30px;scroll-padding-block:16px}
+#treeActions{min-height:31px;justify-content:space-between}
+#treePath{font-size:13px;line-height:1.6;margin:3px 0 7px;color:#5e747c}
+#treePath:empty{display:none}
+#slotTitle{font-size:25px;line-height:1.2;margin:6px 0 9px;letter-spacing:-.6px}
+#slotTitle:focus-visible{outline-offset:3px;border-radius:3px}
+.treeMeta{color:#526c74;font:12px/1.45 ui-monospace,monospace;margin:0 0 11px}
+#slotDetails p{max-width:78ch;margin:7px 0 12px;font-size:14px}
+#slotDetails button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+#slotDetails .treeLink{color:var(--accent);font-weight:560;border:0;border-radius:3px;padding:2px 0;display:inline;text-decoration:underline;text-decoration-color:#86b7ab;text-underline-offset:3px}
+#slotDetails .treeLink:hover{text-decoration-color:currentColor}
+#slotDetails .section-title{letter-spacing:0;text-transform:none;color:#1a3c46;font-size:16px;gap:8px;justify-content:flex-start}
+#slotDetails .section-title span{font-size:13px;color:var(--muted);font-weight:480}
+.treeRelations button{margin:0 15px 5px 0}
+.slotEnds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.slotEnds>div{background:#f4f8f8;padding:9px 13px 13px;border-radius:8px}
+.slotEnds small{display:block;margin:5px 0}
+#slotDetails .rangeTag{margin-right:6px}
+#slotUses{margin:0 0 10px}
+.treeRowTools{margin:0 0 12px}
+#treeFieldSearch{flex:1}
+#slotDetails .treeRowTools select{width:auto}
+#slotDetails .requireFilter{padding:8px;white-space:nowrap;color:var(--accent);border-color:#ccdedd}
+#slotDetails .requireFilter[aria-pressed=true]{background:var(--wash);border-color:#71b4a8}
+.treeFields table{border-collapse:collapse;table-layout:fixed;font-size:13px;width:100%;text-align:left}
+.treeFields th{font-size:12px;font-weight:600;background:#f2f6f7;color:#4a646d}
+.treeFields th:first-child{width:25%}
+.treeFields th:nth-child(2){width:33%}
+.treeFields th:nth-child(3){width:17%}
+.treeFields th:first-child:nth-last-child(3){width:35%}
+.treeFields th,.treeFields td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.treeFields td small{display:block;font-weight:400}
+.treeFields tr:has(.treeField):hover{background:#f5f9f8}
+.treeFields .treeActive{background:#e7f6f0}
+.treeActive td:first-child{box-shadow:inset 3px 0 var(--accent)}
+#slotDetails .treeField{display:flex;align-items:baseline;gap:7px;width:100%;justify-content:flex-start;padding:4px 2px;font-weight:600;color:#163f47}
+.treeField::before{content:"";width:6px;height:6px;border:solid #4d706e;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);flex:none;margin:0 3px}
+.treeField[aria-expanded=true]::before{transform:rotate(135deg) translate(-2px,2px)}
+.treePresence.mandatory{font-weight:650}
+.treeFields .treeExplanation{padding:8px 16px 14px;background:#f7faf9}
+#slotDetails .treeRule{font-size:13px;color:#345462}
+.treeInlineLinks{margin-top:7px;gap:14px;flex-wrap:wrap}
+#slotDetails .fieldValues{max-height:240px;overflow:auto;overscroll-behavior:contain}
+#slotDetails .fieldValues p{font-size:13px;margin:2px 0}
+#slotDetails .fieldNote{color:#594d71}
+#treeDock{background:#f6f9f9}
+#treeDock #slotPicker{height:100%;padding-top:10px}
+#slotsDialog #dockHead,#slotsDialog #dockSummary{display:none}
+#dockHead{justify-content:space-between}
+#dockSummary{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+#dockSummary button{margin-top:5px}
+@media(min-width:981px){
+  main:has(#treeDock:not([hidden])){grid-template-columns:clamp(258px,22vw,332px) minmax(0,1fr) clamp(270px,23vw,360px)}
+}
+@media(max-width:980px){
+  #dockTree{display:none}
+  #closeSlots{margin-left:auto}
+}
+@media(min-width:981px) and (max-width:1120px){
+  header:has(#treeTools:not([hidden])){gap:8px;padding:10px 14px}
+  header nav button{padding:7px 9px}
+  #toolbar{gap:8px;padding:10px 14px}
+  #finder{flex:1 1 160px}
+}
+@media(max-width:800px){
+  #treeTools{order:3}
+  #treeTools button{padding:6px 7px}
+  #slotDetails{padding:12px 14px 20px}
+}
+@media(max-width:730px){
+  #slotsDialog[open]{width:100%;height:100dvh;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(210px,39%) minmax(0,1fr)}
+  #treeHeading{padding:6px 11px}
+  #slotsHeading{font-size:17px}
+  #slotPicker{padding:8px 12px;gap:5px;border-right:none;border-bottom:1px solid var(--line)}
+  #treeFilters{display:flex;gap:4px;flex-wrap:wrap}
+  #treeFilters .segment{flex:auto}
+  #treeRange{width:112px;font-size:12px;padding:5px}
+  #slotSearch{padding:7px 10px}
+  #slotTitle{font-size:22px}
+  .treeRow{padding-left:calc(12px * var(--depth))}
+}
+@media(max-width:940px){
+  .treeRowTools{flex-wrap:wrap}
+  #treeFieldSearch{flex-basis:100%}
+  .treeFields table,.treeFields tbody,.treeFields tr,.treeFields td{display:block}
+  .treeFields thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .treeFields tr:has(.treeField){display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px;border-bottom:1px solid var(--line)}
+  .treeFields td{padding:3px;border:0}
+  .treeFields .treePresence{grid-row:1;grid-column:2;text-align:right}
+  .treeFields td:nth-child(2),.treeFields td:nth-child(4){grid-column:1/-1}
+  .treeFields td:nth-child(4)::before{content:"Defined on ";color:var(--muted)}
+  .treeActive td:first-child{box-shadow:none}
+  .treeFields tr.treeActive{box-shadow:inset 3px 0 var(--accent)}
+  .treeFields .treeExplanation{padding:8px 12px;border-bottom:1px solid var(--line)}
+}
+@media(max-height:590px) and (max-width:730px){
+  #slotsDialog[open]{grid-template-rows:auto minmax(0,43%) minmax(0,1fr)}
+}

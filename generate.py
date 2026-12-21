@@ -155,6 +155,8 @@ def render(graphs, output, ir=None, schema_license=None):
                       ('PATHS','paths.js'), ('PATHS_STYLE','paths.css'), ('LINKS','links.js'),
                       ('SUBGRAPH','subgraph.js'), ('PREVIEW','preview.js'),
                       ('VIEWS','views.js'), ('SLOTS','slots.js'), ('VIEW','app.js'),
+                      ('HIERARCHY','hierarchy.js'), ('HIERARCHY_STYLE','hierarchy.css'),
+                      ('HIERARCHY_DETAILS','hierarchy-details.js'),
                       ('CYTOSCAPE','vendor/cytoscape.bundled.js'), ('FORCE','force.js'),
                       ('NETWORK','network.js'), ('CYTOLICENSE','vendor/CYTOSCAPE-LICENSES.md'),
                       ('ELK', 'vendor/elk.bundled.js'), ('LICENSE', 'vendor/ELK-LICENSE.md')]:

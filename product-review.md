@@ -112,6 +112,22 @@ The ranking weighs the consequence of a wrong answer, how many tasks encounter t
 | 8 | Validate records, resolve dynamic vocabularies or infer breaking changes | Integrator and reviewer. Material risk of misleading completeness. | Large | Defer. First collect real instance fixtures and define how results from a validator should map to field paths. |
 | 9 | Another layout engine or general schema editor | No demonstrated blocker in this task set that requires either. | Large | Defer pending direct user evidence. |
 
+## Reviewing a schema with a business owner
+
+Two simulated personas reviewed the hierarchy mockups. The business owner needed to decide what a record must contain. The data modeler needed to show where each rule came from. Both accepted the revised design in the second round. This was a design walkthrough with no recruited participants.
+
+**First round.** Option A put the tree beside the network. It kept connections visible, but the narrow inspector left the owner guessing whether to link to a record or enter one inline. Option B gave the tree and field table a dedicated browser, drawing on [Protégé’s class and property views](https://protegewiki.stanford.edu/wiki/Protege4Views). The extra space let both roles review a rule and its source together. We chose B with an explicit **Show in graph** action.
+
+**Revised design.** The owner could expand a field to read allowed choices and their meanings in place. The modeler could compare the global declaration with the [slot rules for each class](https://linkml.io/linkml/schemas/slots.html). The tree follows [LinkML `is_a` relationships](https://linkml.io/linkml/schemas/inheritance.html). Mixins and class-local fields have separate labels. **Back** retraces the review path, which can cross branches of the hierarchy.
+
+The dedicated browser opens first. **Beside graph** keeps the same tree available on wider screens for exploring the network. Use [Browse class and slot hierarchies](GUIDE.md#browse-class-and-slot-hierarchies) to repeat the checks in the [Film walkthrough](tests/hierarchy-viewer.cjs) and [gallery tests](tests/generalization-viewer.cjs).
+
+| Review question | Evidence for a decision |
+| --- | --- |
+| Can a movie have an unknown release year? | Follow **Entity → CreativeWork → Movie**. `released` is optional on CreativeWork and required on Movie. |
+| What should the owner supply for a studio and filming locations? | Movie links to an Organization for `studio` and can embed several LocationUse records. Expand `predicate` to distinguish `filmed_in` from `set_in`, then return to Movie with the prior selection intact. |
+| Can a Biolink association use any predicate identifier? | Find `predicate` under `association slot`. Compare its global `uriorcurie` range with the required `GeneToDiseasePredicateEnum` on `gene to disease association`. Return to the filtered slot list without changing the drawing. |
+
 ## Evidence and next research
 
 Run [the review harness](tools/review.py) following [the setup instructions](GUIDE.md#reproduce-the-review). It regenerates the examples in a temporary copy, checks the [pinned inputs](examples/schemas/sources.json), runs the interaction and geometry suites and compares generated files byte for byte. [Measurements](gallery/measurements.json) cover 32 gallery drawings with zero measured node, header or badge overlaps and zero route intersections with unrelated boxes. Lines can still cross. A large overview can be unreadable at fit-to-screen scale.

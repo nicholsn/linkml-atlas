@@ -4,6 +4,7 @@ LinkML Atlas generates self-contained, interactive HTML for LinkML schemas and i
 
 [Open your own files](https://www.nolan-nichols.com/linkml-atlas/open/) · [Try the demo](https://www.nolan-nichols.com/linkml-atlas/demo.html) · [Browse the gallery](https://www.nolan-nichols.com/linkml-atlas/gallery/) · [Read the user guide](https://www.nolan-nichols.com/linkml-atlas/guide/)
 
+- [Browse class and slot trees](GUIDE.md#browse-class-and-slot-hierarchies) in a dedicated browser or beside the graph. See where each rule comes from and whether to supply a value, a choice, a linked record or an embedded record.
 - Compare classes side by side or in a clustered attribute matrix with adjustable similarity thresholds.
 - Filter relationship traversal by label, direction, and hop count. Expand individual branches and groups while preserving the rest of the view.
 - Save a view with its positions and filters, or preview a shareable excerpt with selected nodes, links, properties, and expandable groups.

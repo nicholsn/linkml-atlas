@@ -3,6 +3,18 @@
 const AtlasViews=(()=>{
   const signatures=new WeakMap();
   const format=1;
+  // Browser indexes and inherited slot hints are derived from the schema.
+  // Keep existing saved drawings addressable across this viewer upgrade.
+  function drawingContent(graph){
+    const {hierarchy,...content}=graph;
+    if(content.baseline)content.baseline=drawingContent(content.baseline);
+    if(hierarchy&&content.slotVocabulary){
+      if(!content.slotVocabulary.some(s=>s.unbound))delete content.slotVocabulary;
+      else content.slotVocabulary=content.slotVocabulary.map(
+        ({effectiveRange,effectiveDomain,mixin,abstract,slotGroup,isGroupingSlot,rangeExpression,...original})=>original);
+    }
+    return content;
+  }
   function signature(graph){
     if(signatures.has(graph))return signatures.get(graph);
     // Ignore launch choices so different presets can share the same library.
@@ -11,7 +23,7 @@ const AtlasViews=(()=>{
       const {comparisons,matrices,...preferences}=content.profile;
       if(Object.keys(preferences).length)content.profile=preferences;else delete content.profile;
     }
-    const str=JSON.stringify(content);
+    const str=JSON.stringify(drawingContent(content));
     let a=2166136261,b=5381;
     for(let i=0;i<str.length;i++){
       a=Math.imul(a^str.charCodeAt(i),16777619);

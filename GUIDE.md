@@ -37,6 +37,22 @@ Open the offline demo (`demo.html`) in a browser. Atlas uses LinkML SchemaView, 
 
 The archive and its characters are fictional. “Cinema graph” in the earlier prototype was a sample title. Atlas uses each input schema's title or name, with a short label for the LOKF example.
 
+### Browse class and slot hierarchies
+
+Open **Classes** or **Slots** in the viewer. Each tree follows the schema’s `is_a` links. Search keeps the parents of each match visible. Use the chevrons to open a branch, or press ↓ from the search box and use the arrow keys in the tree. Left closes a branch or goes to its parent. Right opens it or moves to its first child. Enter moves into the details.
+
+**Review a record together.** In the [Film demo](https://www.nolan-nichols.com/linkml-atlas/demo.html), open **Classes** and follow **Entity → CreativeWork → Movie**.
+
+1. Select **Required** to see what a movie record needs. Expand `released` to see how an optional year on CreativeWork becomes required on Movie. The **Defined on** column identifies the source, including mixins such as Named.
+2. Clear **Required**. For `studio`, link to an existing Organization. For `locations`, supply embedded LocationUse records. Follow **LocationUse** and expand `predicate` to read what `filmed_in` and `set_in` mean. **Back** restores the prior search, filters and open field.
+3. Expand a field and choose **Find in Slots** to compare the rules for that field across classes. **Browse class** takes you from a use back to its class.
+
+**Review a relationship.** In [Biolink](https://www.nolan-nichols.com/linkml-atlas/gallery/biolink.html), open **Slots** and search for `treats` to see its four-level path. Then search for `predicate`. The global slot accepts a `uriorcurie` value. Under **Uses by class**, search for and expand **gene to disease association**. That class requires one of three choices. Other classes can use a different range.
+
+The tree’s range filter uses the slot definition with inherited or default ranges. The table’s range filter uses the rule on each class. **Objects** point to classes, **Literals** are values such as strings or dates, and **Choices** are enumerations. **Other** covers open or unknown ranges. **Local** identifies fields defined within a class. **Unbound** finds global slots with no class uses. Where the schema specifies no parent, entries appear at the top level. Mixins and slot groups have their own links in the details.
+
+Browsing leaves the drawing intact until you choose **Show in graph**. On screens wider than 980 pixels, **Beside graph** keeps the tree visible while you click classes to focus the network. Choose **Full browser** to return to the table. Smaller screens stack the tree above the details. The browser is available in full offline viewers. A shared excerpt omits the schema catalog.
+
 ### Compare multiple classes in a matrix
 
 Open the interactive MIxS matrix (`gallery/mixs-matrix.html`) · [Full heatmap (SVG)](gallery/mixs-matrix.svg) · [All 116 rows (CSV)](gallery/mixs-matrix.csv)
@@ -349,7 +365,7 @@ For another bundle, substitute the directory and use a record ID from its own da
 
 - [model.py](model.py) uses SchemaView for imports, induced slots, mixins and refinements. The optional YAML or JSON data must have a single document mapping, one `tree_root` and distinct record IDs. Missing IDs use document paths. Lists, keyed mappings, compatible type designators and forward references are supported. Unresolved references remain visible and generate warnings. This loader projects data for diagrams. Run full LinkML validation separately.
 - [compare.py](compare.py) compares displayed classes, slots and relationships by ID. It includes effective field patterns, minimum and maximum values and changes to explicit choices of matched enums used by displayed fields. Enum differences show up to three entries per side and a count of the rest. Search for a change by its printed ID, such as `Movie.released`. Renames appear as removal and addition. Instance values, editorial text, enum meanings, external code sets, mappings and arbitrary rules fall outside the comparison. Check data compatibility separately.
-- When a schema has global slots unused by any class, **Slots** opens their catalog. Switch to **All slots** for declared parents, mixins, domains and ranges. Schema search also finds unused slots and accepts forms such as `SchemaDefinition` for `schema_definition`. Large inspectors offer separate attribute and branch filters.
+- [Classes and Slots](#browse-class-and-slot-hierarchies) include inherited fields, class-local declarations and unused global slots. Schema search also finds unused slots and accepts forms such as `SchemaDefinition` for `schema_definition`. Large inspectors offer separate attribute and branch filters.
 - [graph.js](graph.js) projects the graph and implements Auto and layered layouts. [force.js](force.js) passes only local keys, dimensions and topology to the headless layout engine. [network.js](network.js) handles group frames, hub rings, collision resolution and routes around cards, captions and earlier link badges. [app.js](app.js) handles selection, positioning and SVG. Collection-only wrappers remain searchable. Binary classes become edges in compact mode. LOKF therefore has 34 source classes and 33 visible circles in the compact overview.
 - High-degree graphs may require zoom or focus. Crossings and routes behind labels can still occur. Layout works on the in-memory projection, so very large datasets may be slow. The application uses [WebVOWL](https://github.com/VisualDataWeb/WebVOWL) as a visual reference. Its instance and comparison symbols are Atlas conventions.
 

@@ -37,41 +37,159 @@ async function snapshot(w,$,name,nodes,links){
 function fill(w,input,text){
   input.value=text;input.dispatchEvent(new w.Event('input'));
 }
-function checkSlots(w,$,all,g,classes){
+function checkHierarchy(w,$,all,g,classes,schema){
   const slots=g.slotVocabulary||[],unbound=slots.filter(s=>s.unbound);
-  assert.equal($('slotsBtn').hidden,!slots.length);
-  if(!slots.length)return;
   const byName=new Map(slots.map(s=>[s.name,s]));
   const dialog=$('slotsDialog'),query=$('slotSearch'),list=$('slotList');
   const key=(el,key)=>el.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true}));
-  $('slotsBtn').click();
-  assert(dialog.open&&list.children.length===unbound.length);
-  key(query,'ArrowDown');
-  assert.equal(w.document.activeElement.id,'slotList');
-  key(list,'End');
-  assert(list.lastElementChild.getAttribute('aria-selected')==='true');
-  key(list,'Home');key(list,'Enter');
-  assert.equal(w.document.activeElement.id,'slotTitle');
-  $('slotAll').click();
-  assert.equal(list.children.length,slots.length);
-  const bound=slots.find(s=>classes.has(s.domain)||classes.has(s.range));
-  if(bound){
-    fill(w,query,bound.name);
-    assert.equal($('slotTitle').textContent,bound.label);
-    for(const value of [bound.domain,bound.range]){
-      assert($('slotInformation').textContent.includes(value||'Unspecified'));
-      if(classes.has(value))assert(all('.slotEnds button').some(el=>el.textContent===value));
+  const rows=()=>all('#slotList [role=treeitem]');
+  const selected=()=>rows().find(row=>row.getAttribute('aria-selected')==='true');
+  const drawing=$('diagram').innerHTML;
+  // Search should retain the actual is_a path, without turning mixins into
+  // extra parents. Read the path from the flattened, visible tree rows.
+  function find(name,definitions){
+    fill(w,query,name);
+    const visible=rows(),current=selected();
+    assert.equal(current?.dataset.name,name);
+    let index=visible.indexOf(current),level=Number(current.getAttribute('aria-level'));
+    assert(level>=1);
+    for(let parent=definitions.get(name).isA;definitions.has(parent);parent=definitions.get(parent).isA){
+      while(--index>=0&&Number(visible[index].getAttribute('aria-level'))>=level){}
+      const row=visible[index];
+      assert.equal(row?.dataset.name,parent,'Missing ancestor '+parent+' of '+name);
+      assert.equal(Number(row.getAttribute('aria-level')),--level);
+      assert.equal(row.getAttribute('aria-expanded'),'true');
     }
+  }
+
+  assert(!$('classesBtn').hidden&&!$('slotsBtn').hidden);
+  $('classesBtn').click();
+  assert(dialog.open);
+  assert.equal(list.getAttribute('role'),'tree');
+  find(g.focus,classes);
+  fill(w,query,'');
+  key(query,'ArrowDown');
+  assert.equal(w.document.activeElement,list);
+  key(list,'Home');
+  if(g.classes.some(c=>classes.has(c.isA))){
+    const firstParent=rows().findIndex(row=>row.hasAttribute('aria-expanded'));
+    assert(firstParent>=0);
+    for(let i=0;i<firstParent;i++)key(list,'ArrowDown');
+    if(selected().getAttribute('aria-expanded')==='true')key(list,'ArrowLeft');
+    assert.equal(selected().getAttribute('aria-expanded'),'false');
+    const collapsed=rows().length;
+    key(list,'ArrowRight');
+    assert.equal(selected().getAttribute('aria-expanded'),'true');
+    assert(rows().length>collapsed);
+    key(list,'ArrowLeft');
+    assert.equal(rows().length,collapsed);
   }
   $('closeSlots').click();
 
+  // A fully bound vocabulary (MIxS) must be browsable too.
+  $('slotsBtn').click();
+  assert(dialog.open&&rows().length);
+  assert.equal($('slotAll').getAttribute('aria-pressed'),'true');
+  key(query,'ArrowDown');
+  assert.equal(w.document.activeElement,list);
+  key(list,'End');
+  assert.equal(selected(),rows().at(-1));
+  key(list,'Home');key(list,'Enter');
+  assert.equal(w.document.activeElement,$('slotTitle'));
+  if(unbound.length){
+    $('slotUnbound').click();
+    assert.equal($('slotUnbound').getAttribute('aria-pressed'),'true');
+    assert(rows().length);
+    $('slotAll').click();
+  }
+  // Biolink treats has a four-level slot path and two class endpoints.
+  const slot=schema==='biolink'?byName.get('treats'):schema==='mixs'?byName.get('season'):
+    slots.find(s=>classes.has(s.domain)||classes.has(s.range))||slots[0];
+  assert(slot,'Missing slot vocabulary in '+schema);
+  find(slot.name,byName);
+  assert.equal($('slotTitle').textContent,slot.label);
+  for(const value of [slot.domain,slot.range]){
+    assert($('slotInformation').textContent.includes(value||'Unspecified'));
+    if(!classes.has(value))continue;
+    const link=all('#slotInformation .slotEnds button').find(el=>el.textContent===value);
+    assert(link,'Missing class link to '+value);
+    link.click();
+    assert(dialog.open);
+    assert.equal(selected().dataset.name,value);
+    $('slotBack').click();
+    assert.equal(query.value,slot.name);
+    assert.equal(selected().dataset.name,slot.name);
+  }
+  if(schema==='biolink'){
+    // The global literal becomes a required controlled choice on this owner.
+    // Several subclasses also match the search. Open the exact class.
+    find('predicate',byName);
+    const owner='gene to disease association';
+    const uses=()=>all('#slotInformation .treeField');
+    const choices=()=>all('#slotInformation .fieldValues strong').map(el=>el.textContent);
+    assert.match(all('#slotInformation .slotEnds .rangeTag.literal')[0].parentElement.textContent,/uriorcurie/);
+    assert.equal(uses().length,108);
+    fill(w,$('treeFieldSearch'),owner);
+    const use=uses().find(el=>el.dataset.field===owner);
+    assert(use&&uses().length<108);
+    assert.match(use.closest('tr').querySelector('.rangeTag.enum').parentElement.textContent,/GeneToDiseasePredicateEnum/);
+    assert.match(use.closest('tr').textContent,/Required/);
+    use.click();
+    const expected=['biolink:contributes_to','biolink:associated_with','biolink:affects'];
+    assert.deepEqual(choices(),expected);
+    all('.treeInlineLinks [data-class]').find(el=>el.dataset.class===owner).click();
+    assert.equal(selected().dataset.name,owner);
+    assert.equal(all('.treeActive .treeField')[0].dataset.field,'predicate');
+    assert.deepEqual(choices(),expected);
+    $('slotBack').click();
+    assert.equal(query.value,'predicate');
+    assert.equal(selected().dataset.name,'predicate');
+    assert.equal($('treeFieldSearch').value,owner);
+    assert.equal(all('.treeActive .treeField')[0].dataset.field,owner);
+    assert.deepEqual(choices(),expected);
+  }
+  if(schema==='nmdc'){
+    // Two unrelated declarations share a spelling. The class-local definition
+    // must have its own range and use list, even in the field detail dialog.
+    find('subject',byName);
+    const subjects=rows().filter(row=>row.dataset.name==='subject');
+    assert.equal(subjects.length,2);
+    const checkUse=(owner,range)=>{
+      const end=all('#slotInformation .slotEnds .rangeTag.object')[0];
+      assert.equal(end.parentElement.querySelector('button').dataset.class,range);
+      assert.deepEqual(all('#slotInformation .treeField').map(el=>el.dataset.field),[owner]);
+    };
+    checkUse('FunctionalAnnotation','GeneProduct');
+    subjects.find(row=>row.textContent.includes('OntologyRelation')).click();
+    checkUse('OntologyRelation','OntologyClass');
+    $('slotUses').click();
+    assert($('fieldDialog').open);
+    assert.deepEqual(all('#fieldList [data-owner]').map(el=>el.dataset.owner),['OntologyRelation']);
+    $('closeField').click();
+    $('slotsBtn').click();
+    $('slotBack').click();
+    checkUse('FunctionalAnnotation','GeneProduct');
+  }
+  if(schema==='meta'){
+    find('maximum_number_dimensions',byName);
+    const ends=all('#slotInformation .slotEnds .rangeTag');
+    assert(ends.at(-1).classList.contains('literal'));
+    assert.match(ends.at(-1).parentElement.textContent,/integer or boolean/);
+    assert(selected().querySelector('.rangeTag.literal'));
+  }
+  $('closeSlots').click();
+  if(unbound.length)checkUnbound(w,$,all,byName,unbound);
+  assert.equal($('diagram').innerHTML,drawing,'Browsing a hierarchy changed the drawing');
+}
+
+function checkUnbound(w,$,all,byName,unbound){
   // Pick a real unbound declaration and follow its hierarchy from search.
   const children=unbound.filter(s=>byName.has(s.isA));
   const slot=children.find(s=>s.mixins.length)||children[0]||unbound[0];
   fill(w,$('search'),slot.name);
   const hit=all('#results button').find(b=>b.firstChild.textContent===slot.name&&b.textContent.includes('Global slot'));
   assert(hit);hit.click();
-  assert(dialog.open&&$('slotTitle').textContent===slot.label);
+  assert($('slotsDialog').open&&$('slotTitle').textContent===slot.label);
   assert($('slotInformation').textContent.includes(slot.description));
   const related=name=>all('#slotInformation section button').find(el=>el.textContent===name);
   for(const name of slot.mixins)if(byName.has(name))assert(related(name));
@@ -156,7 +274,7 @@ async function verify(name){
       fill(w,fieldFilter,'');
       assert.equal(visible().length,attrs.length);
     }
-    checkSlots(w,$,all,g,classes);
+    checkHierarchy(w,$,all,g,classes,name);
     fill(w,$('search'),focus.label);
     assert(!$('results').hidden&&all('#results button').some(el=>el.textContent.includes(focus.label)));
     $('filterBtn').click();
@@ -179,8 +297,8 @@ async function verify(name){
   await open(preview.html,({$,g,nodes,links})=>{
     const saved=JSON.parse($('savedView').textContent);
     assert.equal(g.subgraph.mode,'schema');
-    assert(!g.profile&&!g.attributeTable&&!g.baseline&&!g.slotVocabulary);
-    assert($('slotsBtn').hidden);
+    assert(!g.profile&&!g.attributeTable&&!g.baseline&&!g.slotVocabulary&&!g.hierarchy);
+    assert($('slotsBtn').hidden&&$('classesBtn').hidden);
     assert(g.classes.length<preview.classes);
     assert.equal(saved.name,'Focused excerpt');
     assert.equal($('activeView').textContent,saved.name);

@@ -21,7 +21,7 @@ The main difference is what a useful diagram needs to show. Biolink has an indep
 
 ¹ Each use of a slot on a class counts once, including inherited and class-valued slots. A reference declared on an ancestor generally has just one arrow. Collection-only roots stay searchable and are left out of the overview.
 
-² A global slot is counted here when its name occurs in no effective class slot list. The catalog exposes its declared information and hierarchy without manufacturing an arrow between classes.
+² A global slot is counted here when no class uses its declaration. A class-local attribute with the same name has its own entry. The [slot tree](GUIDE.md#browse-class-and-slot-hierarchies) shows the hierarchy, declared endpoints and class-specific rules.
 
 ### Biolink
 

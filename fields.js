@@ -83,7 +83,7 @@ const AtlasFields=(()=>{
         .map(({name,owner,count,exact})=>({name,owner,count,exact}));
     }
 
-    function renderEnum(e){
+    function renderEnum(info,e){
       const values=e.values||[];
       const heading=html(info,'h4','Permissible values','section-title');
       html(heading,'span',String(values.length));
@@ -155,7 +155,7 @@ const AtlasFields=(()=>{
       for(const mapping of a.mappings||[])row('Mapping',mapping);
       const alternatives=a.rangeExpression?.any_of||a.rangeExpression?.exactly_one_of||[];
       for(const name of new Set([a.range,...alternatives.map(x=>x.range)])){
-        if(enums.has(name))renderEnum(enums.get(name));
+        if(enums.has(name))renderEnum(info,enums.get(name));
       }
     }
     function select(use){
@@ -178,8 +178,8 @@ const AtlasFields=(()=>{
       const exact=key&&matches.find(u=>compact(u.c.id)===key);
       select(exact||(matches.includes(preferred)?preferred:matches[0]));
     }
-    function show(ownerId,name){
-      const entries=fields.get(name)?.entries;
+    function show(ownerId,name,owners){
+      const entries=fields.get(name)?.entries.filter(e=>!owners||owners.has(e.c.id));
       if(!entries?.length)return false;
       const first=entries.find(e=>e.c.id===ownerId);
       if(!first)return false;
@@ -218,7 +218,7 @@ const AtlasFields=(()=>{
       if(Object.hasOwn(move,event.key)){event.preventDefault();select(matches[move[event.key]])}
       if(event.key==='Enter'||event.key===' '){event.preventDefault();owner.focus()}
     };
-    return {setGraph,show,search};
+    return {setGraph,show,search,renderEnum};
   }
   return {create};
 })();

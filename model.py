@@ -220,6 +220,58 @@ class _Schema:
                     "properties": [], "cardinality": s["cardinality"],
                 }
 
+    def _slot_entry(self, name, slot, *, owner=None, unbound=None):
+        """Keep asserted endpoints separate from inherited or defaulted ones."""
+        induced = self.view.induced_slot(name, owner)
+        entry = {
+            "name": name, "label": slot.title or name, "description": slot.description or "",
+            "domain": slot.domain, "range": slot.range, "isA": slot.is_a,
+            "mixins": list(slot.mixins),
+            **({"unbound": unbound} if unbound is not None else {}),
+            "uri": slot.slot_uri or "", **_field_details(slot),
+            "effectiveDomain": induced.domain or owner,
+            "effectiveRange": induced.range or self.view.schema.default_range or "string",
+        }
+        if slot.mixin:
+            entry["mixin"] = True
+        if slot.abstract:
+            entry["abstract"] = True
+        if slot.slot_group:
+            entry["slotGroup"] = slot.slot_group
+        if slot.is_grouping_slot:
+            entry["isGroupingSlot"] = True
+        if induced.any_of or induced.exactly_one_of:
+            field = {"range": entry["effectiveRange"]}
+            self._scalar_choice(induced, field)
+            if "rangeExpression" in field:
+                entry["rangeExpression"] = field["rangeExpression"]
+                entry["effectiveRange"] = field["range"]
+        return entry
+
+    def _hierarchy(self):
+        classes = self.view.all_classes()
+        local = {
+            owner: {name: self._slot_entry(name, slot, owner=owner)
+                    for name, slot in cls.attributes.items()}
+            for owner, cls in classes.items() if cls.attributes
+        }
+        # Follow the same precedence as SchemaView.induced_slot. A slot_usage
+        # refinement changes declaredOn, but does not introduce a new attribute.
+        owners = {}
+        if local:
+            for name in classes:
+                fields = {}
+                for ancestor in self.view.class_ancestors(name):
+                    for field in local.get(ancestor, {}):
+                        fields.setdefault(field, ancestor)
+                if fields:
+                    owners[name] = fields
+        return {
+            "locals": local, "localOwners": owners, "types": list(self.view.all_types()),
+            "anyClasses": [name for name, cls in classes.items() if cls.class_uri
+                           and self.view.expand_curie(cls.class_uri) == "https://w3id.org/linkml/Any"],
+        }
+
     def graph(self):
         schema = self.view.schema
         graph = {
@@ -228,17 +280,17 @@ class _Schema:
             "classes": list(self.classes.values()), "relationships": list(self.relations.values()),
             "enums": [_enum_definition(e) for e in self.view.all_enums().values()],
             "instances": {"nodes": [], "edges": []}, "warnings": self.warnings,
+            "hierarchy": self._hierarchy(),
         }
         # Global predicates have an independent hierarchy. Don't invent
         # class endpoints when a slot has no effective use on a class.
         declared = self.view.all_slots(attributes=False)
-        used = {name for fields in self.slots.values() for name in fields}
-        if declared.keys() - used:
+        if declared:
+            local = graph["hierarchy"]["localOwners"]
+            used = {name for cls, fields in self.slots.items() for name in fields
+                    if name not in local.get(cls, {})}
             graph["slotVocabulary"] = [
-                {"name": name, "label": slot.title or name, "description": slot.description or "",
-                 "domain": slot.domain, "range": slot.range, "isA": slot.is_a,
-                 "mixins": list(slot.mixins), "unbound": name not in used, "uri": slot.slot_uri or "",
-                 **_field_details(slot)}
+                self._slot_entry(name, slot, unbound=name not in used)
                 for name, slot in declared.items()
             ]
         return graph
