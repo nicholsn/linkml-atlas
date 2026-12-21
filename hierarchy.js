@@ -70,7 +70,85 @@ const AtlasHierarchy=(()=>{
         }
       }
     }
-    return {classes,slots,slot,enums,kind};
+    const use=(owner,name)=>classes.get(owner)?.uses.find(u=>u.a.name===name);
+    return {classes,slots,slot,enums,kind,use};
+  }
+
+  // Match definitions, never display labels or the spelling of an edge ID.
+  // A record can use a field inherited from the schema relationship's source.
+  function connections(graph,model){
+    const {classes,use}=model;
+    function field(owner,name){
+      const entry=use(owner,name)?.declaration;
+      return entry&&{entry,owner};
+    }
+    function match(node,edge,source){
+      if(node||edge?.hierarchy){
+        const n=node||source;
+        const entry=classes.get(n?.classId||n?.id);
+        return entry&&{entry};
+      }
+      if(!edge)return;
+      const def=edge.definition||edge;
+      if(def.kind==='slot'){
+        const base=field(def.source,def.subjectSlot);
+        const local=source?.classId&&field(source.classId,def.subjectSlot);
+        return local&&local.entry===base?.entry?local:base;
+      }
+      if(def.kind!=='relationship_class')return;
+      if(!edge.record&&edge.role==='OBJECT')return field(def.id,def.objectSlot);
+      if(!edge.record&&edge.role==='SUBJECT')return field(def.id,def.subjectSlot);
+      if(def.ownerSlot)return field(def.source,def.ownerSlot);
+      const entry=classes.get(def.id);
+      return entry&&{entry};
+    }
+    function targets(entry,{view,mode,expand}){
+      const nodes=new Map(view.nodes.map(n=>[n.id,n]));
+      const isClass=entry.map===classes;
+      const targets=[];
+      if(isClass){
+        for(const n of view.nodes){
+          if((n.classId||n.id)===entry.name)targets.push({node:n.id,label:n.label||n.id,visible:true});
+        }
+        if(targets.length)return targets;
+      }
+      function addEdge(e,visible){
+        if(e.hierarchy)return;
+        const from=visible&&nodes.get(e.source);
+        const to=visible&&nodes.get(e.target);
+        const link=match(null,e,from);
+        if(link?.entry!==entry)return;
+        const endpoints=[from?.label||e.source,to?.label||e.target];
+        // A role or other edge value helps distinguish parallel credits
+        // even when both endpoints and the relationship name are identical.
+        const value=e.record&&Object.values(e.properties||{}).find(v=>
+          (typeof v==='string'&&v.length&&v.length<=60)||typeof v==='number');
+        const label=value!=null&&e.record?value+' · '+endpoints.join(' → '):endpoints.join(' → '+e.label+' → ');
+        targets.push({edge:e.id,owner:link.owner,label,visible,relation:e});
+      }
+      for(const e of view.edges)addEdge(e,true);
+      if(targets.length)return targets;
+      if(isClass)return [{node:entry.name,label:entry.name}];
+      if(!entry.uses.length)return [];
+      // A filtered-out reference may be elsewhere in the schema. A role
+      // slot requires expanding its relationship class to show the link.
+      for(const def of graph.relationships){
+        if(def.kind==='slot')addEdge(def,false);
+        else if(def.kind==='relationship_class'){
+          if(def.ownerSlot===entry.name&&!expand)addEdge(def,false);
+          else for(const role of AtlasGraph.roleEdges(def))addEdge(role,false);
+        }
+      }
+      if(targets.length)return targets;
+      // Scalar fields and collection roots have no independent edge.
+      for(const {c} of entry.uses){
+        targets.push({node:c.name,owner:c.name,field:entry.name,label:c.name,
+          visible:mode!=='instances'&&nodes.has(c.name)});
+      }
+      const visible=targets.filter(t=>t.visible);
+      return visible.length?visible:targets;
+    }
+    return {field,match,targets};
   }
   function ancestors(item){
     const path=[];
@@ -95,5 +173,5 @@ const AtlasHierarchy=(()=>{
     const roots=[...included].filter(e=>!e.parent).sort(compare);
     return {roots,included,parents,hits:new Set(matches),first:key?best:matches.includes(roots[0])?roots[0]:matches[0]};
   }
-  return {index,filter,ancestors,compact};
+  return {index,filter,ancestors,compact,connections};
 })();

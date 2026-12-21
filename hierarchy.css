@@ -43,7 +43,12 @@ header:has(#treeTools:not([hidden])){flex-wrap:wrap}
 .rangeTag.object{color:#09685d;background:#ddf3eb}
 .rangeTag.enum{color:#6a478e;background:#f2ebff}
 #slotDetails{padding:16px 24px 30px;scroll-padding-block:16px}
-#treeActions{min-height:31px;justify-content:space-between}
+#treeActions{min-height:31px;justify-content:space-between;flex-wrap:wrap}
+#treeGraphActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%}
+#treeGraphActions #treeGraphMatches{width:min(260px,100%);text-overflow:ellipsis;color:var(--ink);background:white;border:1px solid #cbdad9;border-radius:7px;padding:7px;font-size:13px}
+#dockSummary #treeGraphActions{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#dockSummary #treeGraphMatches{width:100%}
+#dockSummary{grid-template-columns:minmax(0,1fr)}
 #treePath{font-size:13px;line-height:1.6;margin:3px 0 7px;color:#5e747c}
 #treePath:empty{display:none}
 #slotTitle{font-size:25px;line-height:1.2;margin:6px 0 9px;letter-spacing:-.6px}

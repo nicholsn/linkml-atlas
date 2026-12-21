@@ -327,7 +327,10 @@
   <section id="slotDetails" aria-labelledby="slotTitle">
     <div id="treeActions">
       <span id="slotStatus" class="eyebrow"></span>
-      <button id="treeShowGraph" class="jump">Show in graph →</button>
+      <div id="treeGraphActions">
+        <select id="treeGraphMatches" aria-label="Choose a graph match" hidden></select>
+        <button id="treeShowGraph" class="jump">Show in graph →</button>
+      </div>
     </div>
     <div id="treePath"></div>
     <h3 id="slotTitle" tabindex="-1"></h3>

@@ -670,7 +670,7 @@ function drawNode(n){
         const row=text(node,label,-n.w/2+10,y,12.5,mark?.[0]||'#674d1c',600,{'text-anchor':'start'});
         describe(row,fieldLabel(a)+' · '+a.range+(g.subgraph?'':' ['+a.cardinality+']'));
         const range=text(node,display.range,n.w/2-10,y,11.5,'#795f32',450,{'text-anchor':'end'});
-        for(const part of [row,range])fieldClick(part,()=>fieldDetails.show(n.id,a.name));
+        for(const part of [row,range])fieldClick(part,()=>inspectField(n.id,a.name));
       });
       if(n.changes>n.lines.length)text(node,'+'+(n.changes-n.lines.length)+' more',0,n.h/2-12,11,muted);
     }
@@ -1431,6 +1431,7 @@ function inspect(){
   }
   const n=view.nodes.find(n=>n.id===selected?.node);
   const e=view.edges.find(e=>e.id===selected?.edge);
+  catalog.follow(selected,n,e,e&&view.nodes.find(x=>x.id===e.source));
   if(n||e)copyLinkControl(n,e);
   if(s.mode==='compare'){
     diffPanel();
@@ -1537,7 +1538,7 @@ function inspect(){
     }
     const fields=[];
     for(const a of attrs){
-      const line=button(info,'',()=>fieldDetails.show(n.id,a.name),'row fieldRow');
+      const line=button(info,'',()=>inspectField(n.id,a.name),'row fieldRow');
       line.dataset.field=a.name;
       line.setAttribute('aria-haspopup','dialog');
       const left=html(line,'span');
@@ -1822,12 +1823,19 @@ function focusClass(id,field){
   if($('classComparison').open)$('classComparison').close();
   if(s.mode==='compare')changeMode('schema');
   go(id,1,true);
-  if(!field)return;
+  if(field)markField(id,field,true);
+}
+function inspectField(id,field){
+  catalog.followField(id,field);
+  fieldDetails.show(id,field);
+}
+function markField(id,field,focus=false){
   const row=[...info.querySelectorAll('.fieldRow')].find(el=>el.dataset.field===field);
   const target=row||button(info,'Inspect '+field,()=>fieldDetails.show(id,field),'jump fieldReference');
   if(!row)info.querySelector('.line')?.append(target);
-  target.classList.add('fieldMatch');target.focus({preventScroll:true});
-  target.scrollIntoView?.({block:'center'});
+  target.classList.add('fieldMatch');
+  if(focus)target.focus({preventScroll:true});
+  target.scrollIntoView?.({block:'nearest'});
 }
 function fieldLink(id,name){
   return g.relationships.find(r=>r.kind==='slot'&&r.source===id&&r.subjectSlot===name);
@@ -1836,12 +1844,41 @@ function isolate(id,name){
   const edge=fieldLink(id,name);
   if(!edge)return;
   if($('classComparison').open)$('classComparison').close();
-  if(s.mode!=='schema')changeMode('schema');
+  focusRelation(edge);
+}
+function focusRelation(edge){
   // The chosen link is an explicit new focus, outside any previous filters.
   remember();closeFilters();
-  Object.assign(s,{anchor:id,hops:1,flow:'both',predicates:null,solo:false,review:null,changesOnly:false});
+  if(s.mode==='instances'){
+    s.recordChoice=focusChoice();
+    s.direction=s.schemaChoice?.direction||'RIGHT';
+  }
+  Object.assign(s,{mode:'schema',anchor:edge.source,hops:1,flow:'both',predicates:null,solo:false,review:null,changesOnly:false});
   selected={edge:edge.id};activeChange=null;
-  rebuild(false,{source:id,target:edge.target,steps:[{id:edge.id,flow:'out'}]});
+  rebuild(false,{source:edge.source,target:edge.target,steps:[{id:edge.id,flow:'out'}],exposedClass:edge.definition?.id});
+}
+function highlightTreeTarget({node,edge,relation,field,visible}){
+  if(!visible){
+    if(relation)focusRelation(relation);
+    else{
+      focusClass(node);
+      if(field)markField(node,field);
+    }
+    return;
+  }
+  // Use a normal selection (including unfolding just the affected groups).
+  // Keep the camera in place unless the selection is outside the viewport.
+  select(edge?{edge}:{node});
+  if(field)markField(node,field);
+  if(!display)return;
+  const item=edge?display.edges.find(e=>e.id===edge):display.map.get(node);
+  if(!item)return;
+  const pos=edge?route(item):item;
+  const x=(pos.x??pos.lx)*pan.k+pan.x,y=(pos.y??pos.ly)*pan.k+pan.y;
+  const w=surface.clientWidth,h=surface.clientHeight;
+  if(x<0||x>w||y<0||y>h){
+    pan.x+=w/2-x;pan.y+=h/2-y;apply();
+  }
 }
 const views=AtlasViews.library({$,html,button,current:()=>g,drawing:()=>display,save:saveView,
   load:snapshot=>{remember();restoreView(snapshot)}});
@@ -1853,7 +1890,8 @@ $('compareClasses').onclick=()=>{
   closeFilters();menu(false);$('results').hidden=true;
   comparison.open(selected?.node||s.anchor);
 };
-const catalog=AtlasSlots.catalog({$,html,button,go:focusClass,fieldDetails,
+const catalog=AtlasSlots.catalog({$,html,button,highlight:highlightTreeTarget,fieldDetails,
+  graphState:()=>({view,mode:s.mode,expand:s.expand,selected}),
   preferred:()=>{
     const id=selected?.node||s.anchor;
     return s.mode==='instances'?view?.nodes.find(n=>n.id===id)?.classId:id;

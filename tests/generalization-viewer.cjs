@@ -203,6 +203,44 @@ function checkUnbound(w,$,all,byName,unbound){
   $('closeSlots').click();
 }
 
+async function checkTreeSync(schema,{w,$,all,draw}){
+  $('slotsBtn').click();
+  $('dockTree').click();
+  const rows=()=>all('#treeDock [role=treeitem]');
+  const selected=()=>rows().find(row=>row.getAttribute('aria-selected')==='true');
+  const pick=(kind,id)=>{
+    const item=all('#map [data-'+kind+'][transform]').find(el=>el.dataset[kind]===id);
+    assert(item,'Missing '+kind+' '+id);
+    item.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  };
+  if(schema==='biolink'){
+    $('treeCollapse').click();
+    assert(!rows().some(row=>row.dataset.name==='subject'));
+    pick('edge','gene to disease association.subject');
+    assert.equal(selected().dataset.name,'subject');
+    const parent=rows().find(row=>row.dataset.name==='association slot');
+    assert.equal(parent.getAttribute('aria-expanded'),'true');
+    assert.equal(selected().getAttribute('aria-level'),'2');
+    rows().find(row=>row.dataset.name==='object').click();
+    assert.equal(all('#inspector h1')[0].textContent,'object');
+    return;
+  }
+  // Exercise each direction independently. The two NMDC subject slots
+  // should resolve to different edges, even when neither is visible yet.
+  for(const owner of ['OntologyRelation','FunctionalAnnotation']){
+    fill(w,$('slotSearch'),'subject');
+    const local=owner==='OntologyRelation';
+    const row=rows().find(el=>el.dataset.name==='subject'&&el.textContent.includes('OntologyRelation')===local);
+    await draw(()=>row.click());
+    assert.equal(all('#inspector h1')[0].textContent,'subject');
+    pick('node',owner);
+    assert.equal(selected().dataset.name,owner);
+    pick('edge',owner+'.subject');
+    assert.equal(selected().dataset.name,'subject');
+    assert.equal(selected().textContent.includes('OntologyRelation'),local);
+  }
+}
+
 async function open(html,check){
   const errors=[],vc=new VirtualConsole();
   for(const event of ['error','jsdomError'])vc.on(event,e=>errors.push(e));
@@ -219,12 +257,16 @@ async function open(html,check){
   const $=id=>w.document.getElementById(id),all=q=>[...w.document.querySelectorAll(q)];
   try{
     assert(!all('script[src],link[rel="stylesheet"][href],iframe[src]').length);
-    const deadline=Date.now()+30000;
-    while(!$('diagram').dataset.ready){
-      if(errors.length)throw errors[0];
-      if(Date.now()>deadline)throw Error('No drawing. '+$('loading').textContent);
-      await new Promise(done=>setTimeout(done,10));
+    async function draw(action){
+      const before=action?$('diagram').dataset.ready:undefined,deadline=Date.now()+30000;
+      action?.();
+      while($('diagram').dataset.ready===before){
+        if(errors.length)throw errors[0];
+        if(Date.now()>deadline)throw Error('No drawing. '+$('loading').textContent);
+        await new Promise(done=>setTimeout(done,10));
+      }
     }
+    await draw();
     const graphs=JSON.parse($('data').textContent);
     assert.equal(graphs.length,1);
     const nodes=all('#map [data-node]'),links=all('#map [data-edge][transform]');
@@ -232,7 +274,7 @@ async function open(html,check){
     for(const el of all('#map [transform],#map path')){
       assert(!/NaN|Infinity/.test(el.getAttribute('transform')||el.getAttribute('d')));
     }
-    const result=await check({w,$,all,g:graphs[0],nodes,links});
+    const result=await check({w,$,all,g:graphs[0],nodes,links,draw});
     if(errors.length)throw errors[0];
     return result;
   }finally{w.close()}
@@ -305,6 +347,7 @@ async function verify(name){
     for(const count of [saved.nodes.length,nodes.length,g.classes.length])assert.equal(count,preview.nodes);
     for(const count of [saved.edges.length,links.length,g.relationships.length])assert.equal(count,preview.links);
   });
+  if(name==='biolink'||name==='nmdc')await open(file,ctx=>checkTreeSync(name,ctx));
   console.log(name+' · '+preview.nodes+' nodes, '+preview.links+' links, '+preview.attrs+' focus attributes · offline replay passed');
 }
 async function main(){

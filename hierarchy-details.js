@@ -180,7 +180,6 @@ const AtlasHierarchyDetails=(()=>{
     return function render(state){
       const entry=state.current,isClass=state.tab==='classes';
       path.replaceChildren();info.replaceChildren();
-      $('treeShowGraph').hidden=!entry||!isClass;
       const status=$('slotStatus'),title=$('slotTitle');
       if(!entry){
         status.textContent='';title.textContent=isClass?'No matching classes':'No matching slots';

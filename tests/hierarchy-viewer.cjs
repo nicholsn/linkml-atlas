@@ -107,9 +107,9 @@ async function main(){
 
   click('classesBtn');
   fill('treeFieldSearch','');
-  change(first('#slotDetails select'),'object');
+  change(first('#slotDetails .treeRowTools select'),'object');
   assert(field('studio')&&field('locations')&&!field('released'));
-  change(first('#slotDetails select'),'');
+  change(first('#slotDetails .treeRowTools select'),'');
   click(first('.requireFilter'));
   assert(field('released')&&!field('runtime_minutes'));
   click(field('released'));

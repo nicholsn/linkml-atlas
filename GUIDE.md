@@ -51,7 +51,16 @@ Open **Classes** or **Slots** in the viewer. Each tree follows the schema’s `i
 
 The tree’s range filter uses the slot definition with inherited or default ranges. The table’s range filter uses the rule on each class. **Objects** point to classes, **Literals** are values such as strings or dates, and **Choices** are enumerations. **Other** covers open or unknown ranges. **Local** identifies fields defined within a class. **Unbound** finds global slots with no class uses. Where the schema specifies no parent, entries appear at the top level. Mixins and slot groups have their own links in the details.
 
-Browsing leaves the drawing intact until you choose **Show in graph**. On screens wider than 980 pixels, **Beside graph** keeps the tree visible while you click classes to focus the network. Choose **Full browser** to return to the table. Smaller screens stack the tree above the details. The browser is available in full offline viewers. A shared excerpt omits the schema catalog.
+### Keep the tree and graph in sync
+
+Open **Classes** or **Slots** and choose **Beside graph** on a screen wider than 980 pixels. In the [Film demo](https://www.nolan-nichols.com/linkml-atlas/demo.html#class=Movie&edge=Movie.studio), try the following steps.
+
+1. Select **Movie** in the graph. The tree switches to **Classes**, opens Entity and CreativeWork, and highlights Movie. Select the **studio** arrow or its label to switch to **Slots** and highlight the field defined on Movie. Atlas keeps compatible tree filters and clears those that would hide the selection.
+2. Click **locations** in the tree to select the LocationUse relationship. Selecting a visible item keeps the current drawing, including branch positions and graph filters. Typing in the tree search lets you browse. Press Enter to select a result. For an item outside the drawing, Atlas opens a focused view. Use the graph’s **Back** arrow to return.
+3. Select **ActedIn** to see its relationship class. With **Expand edges** enabled, its two participant arrows select the `subject` and `object` slots. Selecting a literal field such as `runtime_minutes` highlights the field on its owning class in the inspector. An unused slot has no graph target.
+4. In **Instances**, select a record to reveal its class. If several records or relationships match a tree item, use the match picker below the tree. For example, you can switch between Mara Chen’s two credits on After Rain by role.
+
+Choose **Full browser** to return to the table. On smaller screens the tree sits above the details. Open the corresponding tree after a graph selection to see the highlighted item. In the full browser, **Show in graph** sends your selection back to the drawing. Full offline viewers support the same interactions. Shared excerpts omit the schema catalog.
 
 ### Compare multiple classes in a matrix
 

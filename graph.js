@@ -109,6 +109,17 @@ const AtlasGraph = (() => {
     }
     return {visible:nodes.filter(n=>dist.has(n.id)),links,depth};
   }
+  // The hierarchy browser uses these same role identities to reveal an
+  // endpoint even when the relationship is currently drawn as one edge.
+  function roleEdges(r){
+    const subject=r.subjectSlot;
+    const base={...r,properties:[],cardinality:'',definition:r};
+    return [
+      {...base,id:JSON.stringify([r.id,'source']),source:subject?r.id:r.source,target:subject?r.source:r.id,
+        label:subject||r.ownerSlot||'owner',role:subject?'SUBJECT':'owner'},
+      {...base,id:JSON.stringify([r.id,'target']),source:r.id,target:r.target,label:r.objectSlot||'object',role:'OBJECT'}
+    ];
+  }
   function project(g,s) {
     const compare = s.mode==='compare', records = s.mode==='instances';
     // Clustering preferences affect placement only. Never apply them to
@@ -164,11 +175,7 @@ const AtlasGraph = (() => {
         const qualified=r.kind==='relationship_class';
         const base={...r,qualified,change:compare?delta(g,'relationship',r.id):null};
         if(qualified && expanded(r.id)) {
-          const subject=r.subjectSlot;
-          edges.push({...base,id:JSON.stringify([r.id,'source']),source:subject?r.id:r.source,target:subject?r.source:r.id,
-            label:subject||r.ownerSlot||'owner',role:subject?'SUBJECT':'owner',properties:[],cardinality:'',definition:r});
-          edges.push({...base,id:JSON.stringify([r.id,'target']),source:r.id,target:r.target,label:r.objectSlot||'object',
-            role:'OBJECT',properties:[],cardinality:'',definition:r});
+          for(const role of roleEdges(r))edges.push({...role,qualified,change:base.change});
         } else edges.push(base);
       }
     }
@@ -454,5 +461,5 @@ const AtlasGraph = (() => {
     separateLoops(edges);
     return {nodes,edges,map};
   }
-  return {project,branchGroups,toggleBranch,layout,dimensions,tag,short,byId,value,allClasses,unpack};
+  return {project,roleEdges,branchGroups,toggleBranch,layout,dimensions,tag,short,byId,value,allClasses,unpack};
 })();

@@ -1,17 +1,20 @@
 // One tree and one navigation history for the full browser and the graph dock.
 const AtlasSlots=(()=>{
   const {index,filter,ancestors}=AtlasHierarchy;
-  function catalog({$,html,button,go,fieldDetails,preferred}){
+  function catalog({$,html,button,highlight,graphState,fieldDetails,preferred}){
     const dialog=$('slotsDialog'),query=$('slotSearch'),list=$('slotList'),picker=$('slotPicker');
     const dock=$('treeDock'),details=$('slotDetails'),title=$('slotTitle'),back=$('slotBack');
     const range=$('treeRange'),tabs={classes:$('classTree'),slots:$('slotTree')};
     const scopes={all:$('slotAll'),local:$('slotLocal'),unbound:$('slotUnbound')};
-    let graph,model,state,result,rows,renderDetails,lastFocus;
+    const actions=$('treeGraphActions'),matches=$('treeGraphMatches'),showGraph=$('treeShowGraph');
+    let graph,model,links,state,result,rows,renderDetails;
+    let previous,pending,choicesView,choices=[],fromTree=false;
     const screens=new Map(),history=[];
     function setGraph(next){
       if(dialog.open)dialog.close();
       undock();
-      graph=next;model=state=result=rows=renderDetails=lastFocus=null;
+      graph=next;model=links=state=result=rows=renderDetails=previous=pending=null;
+      choicesView=null;choices=[];matches.replaceChildren();$('treeActions').append(actions);
       screens.clear();history.length=0;
       list.replaceChildren();$('slotInformation').replaceChildren();$('dockSummary').replaceChildren();
       query.value=title.textContent='';
@@ -23,6 +26,7 @@ const AtlasSlots=(()=>{
     function start(){
       if(model)return;
       model=index(graph);
+      links=AtlasHierarchy.connections(graph,model);
       renderDetails=AtlasHierarchyDetails.create({$,html,button,model,fieldDetails,preferred,navigate});
       for(const [tab,el] of Object.entries(tabs)){
         el.querySelector('span').textContent=model[tab].size;
@@ -53,6 +57,7 @@ const AtlasSlots=(()=>{
     }
     function navigate(entry,open=null){
       if(!entry)return;
+      pending=null;
       remember();
       const tab=entry.map===model.classes?'classes':'slots';
       const old=screens.get(tab);
@@ -62,11 +67,63 @@ const AtlasSlots=(()=>{
       refresh(entry);
       if(dialog.open)focusDetails();
     }
+    // Reveal a graph selection without stealing keyboard focus or turning
+    // a programmatic tree update into a second graph navigation.
+    function reveal({entry,owner}){
+      const tab=entry.map===model.classes?'classes':'slots';
+      if(entry!==state?.current||(owner&&owner!==state.open))remember();
+      const old=state?.tab===tab?state:screens.get(tab);
+      if(old?.current===entry&&(!owner||old.open===owner)){
+        state={...old,expanded:new Set(old.expanded)};
+      }else{
+        state=fresh(tab);
+        state.open=owner||null;
+        if(old){
+          state.expanded=new Set(old.expanded);
+          if(entry.kind===old.range)state.range=old.range;
+          if((old.scope==='local'&&entry.owner)||(old.scope==='unbound'&&entry.data.unbound))state.scope=old.scope;
+          if(entry.words.some(w=>w.includes(AtlasHierarchy.compact(old.query))))state.query=old.query;
+        }
+      }
+      refresh(entry);
+      if(dialog.open)details.scrollTop=0;
+    }
+    function follow(selection,node,edge,source){
+      if(graph.subgraph)return;
+      if(!dock.hidden&&choicesView!==graphState().view)graphActions(state.current);
+      if(previous===selection)return;
+      previous=selection;
+      pending=null;
+      if(fromTree||!selection)return;
+      // Keep the hierarchy index lazy for people working only in the graph.
+      if(dock.hidden){pending={node,edge,source};return}
+      const link=links.match(node,edge,source);
+      if(link)reveal(link);
+    }
+    function followField(owner,name){
+      if(graph.subgraph)return;
+      if(dock.hidden){pending={owner,name};return}
+      const link=links.field(owner,name);
+      if(link)reveal(link);
+    }
     function focusDetails(){
       (details.querySelector('.treeActive .treeField')||title).focus({preventScroll:true});
     }
     function switchTree(tab){
-      if(state?.tab===tab)return;
+      if(pending){
+        const link=pending.owner?links.field(pending.owner,pending.name):
+          links.match(pending.node,pending.edge,pending.source);
+        if(link?.entry.map===model[tab]){
+          pending=null;
+          reveal(link);
+          query.focus();
+          return;
+        }
+      }
+      if(state?.tab===tab){
+        if(dialog.open&&state.detailTop!=null)full();
+        return;
+      }
       remember();
       if(screens.has(tab))restore(screens.get(tab));
       else{
@@ -128,7 +185,7 @@ const AtlasSlots=(()=>{
           list.focus({preventScroll:true});
           if(parent&&event.target===toggle){branch(entry,!expanded);return}
           choose(entry,true);
-          if(!dock.hidden&&state.tab==='classes')go(entry.name);
+          if(!dock.hidden)activate();
         };
         if(expanded)for(const child of entry.children)if(result.included.has(child))add(child,level+1);
       }
@@ -163,21 +220,77 @@ const AtlasSlots=(()=>{
         const row=$(current.id);
         row.setAttribute('aria-selected','true');
         list.setAttribute('aria-activedescendant',row.id);
-        row.scrollIntoView?.({block:'nearest'});
       }else list.removeAttribute('aria-activedescendant');
+      const box=$('dockSummary');
       if(dock.hidden){
+        $('treeActions').append(actions);
         details.scrollTop=0;
         renderDetails(state);
       }else{
         state.detailTop??=0;
-        const box=$('dockSummary');box.replaceChildren();
-        if(!current)return;
-        html(box,'strong',current.name);
-        if(state.tab==='slots'){
-          html(box,'small',(current.range||'Unspecified')+' · '+current.uses.length+(current.uses.length===1?' class use':' class uses'));
-          button(box,'Slot details →',full,'jump');
-        }else button(box,'Show in graph →',()=>go(current.name),'jump');
+        box.replaceChildren();
+        if(current){
+          html(box,'strong',current.name);
+          if(state.tab==='slots'){
+            html(box,'small',(current.range||'Unspecified')+' · '+(current.uses.length?
+              current.uses.length+(current.uses.length===1?' class use':' class uses'):'No class uses this slot'));
+            button(box,'Slot details →',full,'jump');
+          }
+        }
+        box.append(actions);
       }
+      graphActions(current);
+      // The summary and match picker can shrink the tree when changing
+      // from a class to a slot. Scroll after their final size is known.
+      if(current){
+        const row=$(current.id);
+        row.scrollIntoView?.({block:'nearest'});
+        // Include as much of the expanded path as fits above the selection.
+        const path=ancestors(current);
+        if(path.length){
+          const top=$(path[0].id).getBoundingClientRect().top;
+          const bottom=row.getBoundingClientRect().bottom;
+          const offset=Math.max(top,bottom-list.clientHeight)-list.getBoundingClientRect().top;
+          if(offset<0)list.scrollTop+=offset;
+        }
+      }
+    }
+    function graphActions(entry){
+      const context=graphState();
+      choicesView=context.view;
+      choices=entry?links.targets(entry,context):[];
+      actions.hidden=!choices.length;
+      matches.hidden=choices.length<2;
+      matches.replaceChildren();
+      showGraph.disabled=false;
+      if(matches.hidden)return;
+      const {selected}=context;
+      const option=html(matches,'option','Choose a match ('+choices.length+')');
+      option.value='';
+      const labels=new Set(),repeated=new Set();
+      for(const {label} of choices){
+        if(labels.has(label))repeated.add(label);
+        labels.add(label);
+      }
+      for(const [i,t] of choices.entries()){
+        const suffix=repeated.has(t.label)?' · '+(t.relation?.sourcePath||t.edge||t.node):'';
+        const option=html(matches,'option',t.label+suffix);
+        option.value=i;option.title=option.textContent;
+      }
+      const active=choices.findIndex(t=>t.edge?t.edge===selected?.edge:t.node===selected?.node);
+      const owner=(state.tab==='slots'&&state.open)||preferred();
+      const owned=choices.filter(t=>t.owner===owner);
+      const index=active>=0?active:owned.length===1?choices.indexOf(owned[0]):-1;
+      if(index>=0)matches.value=index;
+      showGraph.disabled=index<0;
+    }
+    function send(visibleOnly=false){
+      const target=choices.length===1?choices[0]:choices[matches.value];
+      if(!target||(visibleOnly&&!target.visible))return;
+      if(target.owner&&state.tab==='slots'&&!dock.hidden)state.open=target.owner;
+      if(dialog.open)dialog.close();
+      pending=null;fromTree=true;
+      try{highlight(target)}finally{fromTree=false}
     }
     function full(){
       const top=list.scrollTop;
@@ -196,25 +309,23 @@ const AtlasSlots=(()=>{
       if(graph.subgraph)return;
       start();
       const target=slot&&model.slot(slot.name);
-      const focus=preferred();
       if(target||!$('results').hidden)$('search').focus({preventScroll:true});
       $('results').hidden=true;
       if(!dock.hidden&&state.tab===tab&&!target){full();return}
       undock();
       if(!dialog.open)dialog.showModal();
-      if(target)navigate(target);
-      else if(tab==='classes'&&model.classes.has(focus)&&lastFocus!==focus&&state?.current!==model.classes.get(focus)){
-        navigate(model.classes.get(focus));
-      }else if(state?.tab===tab&&state.detailTop!=null){
-        full();
-      }else switchTree(tab);
-      lastFocus=focus;
+      if(target)navigate(target);else switchTree(tab);
+      if(choicesView!==graphState().view)graphActions(state.current);
       if(target)title.focus();else query.focus();
     }
     $('classesBtn').onclick=()=>show(null,'classes');
     $('slotsBtn').onclick=()=>show();
     $('closeSlots').onclick=()=>dialog.close();
-    $('treeShowGraph').onclick=()=>{dialog.close();go(state.current.name)};
+    showGraph.onclick=()=>send();
+    matches.onchange=()=>{
+      showGraph.disabled=matches.value==='';
+      if(!dock.hidden)send();
+    };
     $('dockTree').onclick=()=>{
       const top=list.scrollTop;
       state.detailTop=details.scrollTop;
@@ -240,7 +351,9 @@ const AtlasSlots=(()=>{
     };
     function activate(){
       if(!dock.hidden){
-        if(state.tab==='classes')go(state.current.name);else full();
+        if(!choices.length)return;
+        if(showGraph.disabled)matches.focus();
+        else send();
       }else title.focus();
     }
     query.onkeydown=event=>{
@@ -262,9 +375,12 @@ const AtlasSlots=(()=>{
         },
         Enter:activate,' ':activate
       };
-      if(Object.hasOwn(actions,event.key)){event.preventDefault();actions[event.key]()}
+      if(Object.hasOwn(actions,event.key)){
+        event.preventDefault();actions[event.key]();
+        if(!dock.hidden&&item!==state.current)send(true);
+      }
     };
-    return {setGraph,show};
+    return {setGraph,show,follow,followField};
   }
   return {catalog};
 })();
