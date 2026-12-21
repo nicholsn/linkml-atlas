@@ -8,6 +8,7 @@ from markdown.extensions import Extension
 from markdown.treeprocessors import Treeprocessor
 
 GITHUB = "https://github.com/nicholsn/linkml-atlas/blob/main/"
+PUBLISHED_SITE = "https://nicholsn.github.io/linkml-atlas/"
 
 
 class SiteLinks(Extension):
@@ -28,7 +29,11 @@ class ResolveLinks(Treeprocessor):
         for tag in ("a", "img"):
             attribute = "href" if tag == "a" else "src"
             for item in article.iter(tag):
-                url = urlsplit(item.get(attribute, ""))
+                link = item.get(attribute, "")
+                if link.startswith(PUBLISHED_SITE):
+                    item.set(attribute, "../" + link.removeprefix(PUBLISHED_SITE))
+                    continue
+                url = urlsplit(link)
                 if not url.path or url.scheme or url.netloc:
                     continue
                 if url.path == "README.md":
