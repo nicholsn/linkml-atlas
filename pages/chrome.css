@@ -76,3 +76,11 @@
   .atlas-bar .atlas-bar-links a { padding: .4rem .35rem; font-size: 12px; }
   .atlas-bar[data-atlas-viewer] + header #dataset { flex-basis: 100%; max-width: 100%; }
 }
+@media (max-width: 425px) {
+  .atlas-bar .atlas-bar-links { justify-content: space-between; }
+  .atlas-bar .atlas-bar-links a { padding-inline: .15rem; }
+  .atlas-bar .atlas-bar-links a:first-child { position: absolute; top: .45rem; right: .75rem; padding-inline: .7rem; }
+}
+@media (max-width: 374px) {
+  .atlas-bar .atlas-bar-links a { flex: 1 0 45%; text-align: center; }
+}

@@ -3,23 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Open a LinkML schema locally or explore interactive examples of class hierarchies, attribute comparisons, and instance relationships.">
+  <meta name="description" content="Explore LinkML classes, slots and constraints. Switch to an instance property graph, inspect edge properties and share interactive views offline.">
   <title>LinkML Atlas</title>
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="film.css">
+  <script defer src="film.js"></script>
 </head>
 <body>
   <main>
     <header class="hero">
-      <div>
+      <div class="hero-copy">
         <h1>LinkML Atlas</h1>
-        <p>Explore class hierarchies, inherited attributes, and instance relationships in an interactive LinkML graph.</p>
+        <p>Explore classes, slots, and constraints in a LinkML schema. Switch to a property graph of your instance data to inspect edge properties.</p>
         <div class="actions"><a class="button" href="open/">Open a schema</a><a class="button secondary" href="demo.html">Try the film demo</a></div>
-        <p class="note">Open your own YAML or JSON files. Your schema and data stay on your device.</p>
+        <p class="note">Open local YAML or JSON. Your schema and data stay on your device.</p>
       </div>
-      <a class="hero-preview" href="demo.html">
-        <img src="figures/movie.svg" alt="" width="1034" height="586">
-        <span>Explore the Movie class <span aria-hidden="true">→</span></span>
-      </a>
+      <section class="film" aria-labelledby="film-title">
+        <div class="film-bar">
+          <div>
+            <h2 id="film-title">Film archive</h2>
+            <span id="film-mode">Property graph</span>
+          </div>
+          <div class="film-switch" role="group" aria-label="Film archive view">
+            <button type="button" aria-controls="film-schema" aria-pressed="false">Schema</button>
+            <button type="button" aria-controls="film-instances" aria-pressed="true">Instances</button>
+          </div>
+        </div>
+        <div id="film-instances">
+          <div class="film-canvas">
+            <div class="credits" role="group" aria-label="Mara Chen has two ActedIn credits in After Rain">
+              <button type="button" class="record" data-record="person:mara" aria-haspopup="dialog" aria-label="Pop out Mara Chen">
+                <strong>Mara Chen</strong><span>Person</span>
+              </button>
+              <div class="arc">
+                <button type="button" aria-pressed="true" data-edge="$.credits[0]" data-billing="1">
+                  ActedIn <span>The Cartographer</span>
+                </button>
+              </div>
+              <div class="arc">
+                <button type="button" aria-pressed="false" data-edge="$.credits[1]" data-billing="4">
+                  ActedIn <span>Narrator</span>
+                </button>
+              </div>
+              <button type="button" class="record" data-record="movie:after-rain" aria-haspopup="dialog" aria-label="Pop out After Rain">
+                <strong>After Rain</strong><span>Movie</span>
+              </button>
+            </div>
+            <p>One actor, two roles. Select a credit or pop out a node.</p>
+          </div>
+          <div class="film-detail" aria-live="polite" aria-atomic="true">
+            <h3>Edge properties</h3>
+            <dl>
+              <div><dt>role</dt><dd id="credit-role">The Cartographer</dd></div>
+              <div><dt>billing_order</dt><dd id="credit-order">1</dd></div>
+            </dl>
+          </div>
+          <a id="credit-link" class="film-link" href="demo.html#record=person%3Amara&amp;edge=%24.credits%5B0%5D">Open this credit in the Film demo <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="film-schema" hidden>
+          <div class="film-canvas">
+            <div class="film-classes">
+              <div>
+                <a class="parent" href="demo.html#class=Entity">Entity</a>
+                <span>is_a</span>
+                <a class="class-node" href="demo.html#class=Person">Person</a>
+              </div>
+              <div class="relationship"><a href="demo.html#class=ActedIn">ActedIn</a></div>
+              <div>
+                <a class="parent" href="demo.html#class=CreativeWork">CreativeWork</a>
+                <span>is_a</span>
+                <a class="class-node" href="demo.html#class=Movie">Movie</a>
+              </div>
+            </div>
+            <p>Each ActedIn edge connects a Person to a Movie.</p>
+          </div>
+          <div class="film-detail">
+            <h3>ActedIn slots</h3>
+            <dl>
+              <div><dt>role</dt><dd>String, required</dd></div>
+              <div><dt>billing_order</dt><dd>Integer ≥ 1</dd></div>
+            </dl>
+          </div>
+          <a class="film-link" href="demo.html#class=ActedIn">Explore ActedIn in the Film demo <span aria-hidden="true">→</span></a>
+        </div>
+        <dialog id="film-node" aria-labelledby="record-title">
+          <form method="dialog"><button aria-label="Close node details" autofocus>×</button></form>
+          <h2 id="record-title"></h2>
+          <p id="record-info"></p>
+          <table>
+            <caption>ActedIn edge properties</caption>
+            <thead><tr><th id="neighbor"></th><th>role</th><th>billing_order</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p>Choose a role to open that credit in the Film demo.</p>
+        </dialog>
+      </section>
     </header>
     <section aria-labelledby="examples-title">
       <h2 id="examples-title">Try an example</h2>
@@ -44,9 +122,10 @@
     <section aria-labelledby="learn-title">
       <h2 id="learn-title">What you can do</h2>
       <ul>
-        <li>Read inherited attributes and constraints, or compare several classes in a matrix.</li>
-        <li>Follow selected relationships by direction and hop count. Expand a branch without moving its neighbors.</li>
-        <li>Preview a shareable subgraph and export it as interactive HTML for someone else to open offline.</li>
+        <li><strong>Inspect schemas and matrices.</strong> Read inherited attributes and constraints, or compare several classes in a clustered attribute matrix.</li>
+        <li><strong>Switch between classes, slots, and instances.</strong> Move from the LinkML model to individual records in the same workspace.</li>
+        <li><strong>Explore a property graph.</strong> Follow relationships by direction and hop count. Expand a branch without moving its neighbors, or pop out a node to inspect the properties on an edge.</li>
+        <li><strong>Share offline.</strong> Preview a focused subgraph and export it as a standalone interactive HTML file.</li>
       </ul>
       <p>LinkML defines classes, fields, and their constraints in YAML. Atlas complements the LinkML tooling with a visual way to explore what a schema describes. <a href="https://linkml.io/linkml/">LinkML documentation</a> · <a href="https://linkml.io/linkml/schemas/">Schema reference</a> · <a href="https://linkml.io/linkml/developers/schemaview.html">SchemaView</a></p>
     </section>

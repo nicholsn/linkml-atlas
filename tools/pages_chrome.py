@@ -1,5 +1,6 @@
 """Add the shared GitHub Pages navigation to site pages and hosted viewers."""
 from pathlib import PurePosixPath
+from urllib.parse import quote
 
 PAGES = (
     ("home", "", "Home"),
@@ -33,5 +34,7 @@ def with_navigation(source, filename, *, viewer=False):
         '  </div>\n'
         '</div>'
     )
-    sheet = f'<link rel="stylesheet" href="{base}chrome.css" data-atlas-site>'
+    icon = MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')
+    sheet = (f'<link rel="icon" href="data:image/svg+xml,{quote(icon)}" data-atlas-site>\n'
+             f'<link rel="stylesheet" href="{base}chrome.css" data-atlas-site>')
     return source.replace("</head>", sheet + "\n</head>", 1).replace("<body>", "<body>\n" + bar, 1)

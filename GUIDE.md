@@ -149,6 +149,10 @@ The **Groups** panel works across Schema, Instances and Versions. Folding change
 
 In a hosted viewer, select **Home** or the **LinkML Atlas** logo in the top bar to return to the landing page. The same bar links to the film demo, schema gallery, local-file workspace, and this guide. Standalone HTML exports work offline.
 
+On the home page, switch **Film archive** between **Schema** and **Instances**. Mara Chen has two credits in *After Rain*. Select either **ActedIn** edge to see its own `role` and `billing_order`, or pop out the movie to compare all its credits.
+
+To link to a record, append `#record=<record ID>&edge=<edge ID>` to a viewer URL. Encode each ID for use in a URL. For example, [Mara’s Narrator credit](https://www.nolan-nichols.com/linkml-atlas/demo.html#record=person%3Amara&edge=%24.credits%5B1%5D) uses `person:mara` and `$.credits[1]`. The viewer opens the first dataset one hop from the record and selects the specified edge. Omit `edge` to inspect the record itself. Array positions can change if you reorder the data. Saved views and shared excerpts keep their original focus.
+
 Search accepts class and field names or record names and values. Press Enter for the first result. Selecting a node inspects it. Choose **Focus here**, double-click a node or press Shift + Enter to start from it. By default a hop follows incoming and outgoing links. A one-hop view includes links incident to the focus. The second hop adds links incident to its immediate neighbors. An unfiltered view keeps both roles of an expanded relationship class together.
 
 Drag the background to pan. Scroll or use **+** and **−** to zoom. **Fit** frames the projection. Dense focused views start at a readable scale. **Center selection** returns to the selected item when the overview would be small. Browser storage is local to the browser and view. When it is unavailable, positions last for the session. Manual placement can introduce overlaps.

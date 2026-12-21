@@ -57,6 +57,7 @@ def stage_pages(destination, build, viewers, references):
     for source in sorted((ROOT / "figures").glob("*.svg")):
         copy(source, source.relative_to(ROOT))
     for source, name in (("site.css", "site.css"), ("chrome.css", "chrome.css"),
+                         ("film.css", "film.css"), ("film.js", "film.js"),
                          ("open.js", "open/open.js"), ("open-worker.js", "open/open-worker.js")):
         copy(ROOT / "pages" / source, name)
     for source, name in (("index.html", "index.html"), ("open.html", "open/index.html")):
@@ -85,7 +86,7 @@ def main():
     env["NODE_PATH"] = os.pathsep.join(map(str, paths))
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for folder in ("examples", "profiles", "tools", "tests", "vendor"):
+        for folder in ("examples", "profiles", "tools", "tests", "vendor", "pages"):
             shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
         for pattern in ("*.py", "*.js", "*.css", "viewer.html", "LICENSE", "NOTICE"):
             for source in ROOT.glob(pattern):
