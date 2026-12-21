@@ -19,8 +19,8 @@ assert.equal(lokf.baseline.version, '0.11.0');
 const replacement = lokf.changes.find(c => c.id === 'Concept.superseded_by');
 assert.equal(replacement?.kind, 'relationship');
 assert.equal(replacement.status, 'added');
-const code = fs.readFileSync(path.join(root, 'graph.js'), 'utf8');
-if (data) assert(input.includes(code), 'Regenerate the demo after modifying graph.js');
+const code = fs.readFileSync(path.join(root, 'viewer/graph/graph.js'), 'utf8');
+if (data) assert(input.includes(code), 'Regenerate the demo after modifying viewer/graph/graph.js');
 // Keep the graph objects and bundled ELK in the same JavaScript realm.
 const { project, layout } = vm.compileFunction(code + '\nreturn AtlasGraph;', ['ELK'])(ELK);
 const epsilon = 0.01;

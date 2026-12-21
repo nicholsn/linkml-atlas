@@ -9,8 +9,10 @@ const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</scri
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
 assert(film && acme, 'Generate both demo datasets with generate.py --demo');
-const files = ['vendor/cytoscape.bundled.js', 'force.js', 'network.js',
-               'graph.js', 'branches.js', 'subgraph.js'];
+const files = [
+  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
+  'viewer/graph/graph.js', 'viewer/graph/branches.js', 'viewer/sharing/subgraph.js'
+];
 const source = files.map(read).join('\n;\n');
 const {project, layout, prepare, frames, liveRoutes} = vm.compileFunction(
   source + '\nreturn {...AtlasGraph, ...AtlasSubgraph, frames:AtlasNetwork.frames, liveRoutes:AtlasNetwork.routes};', ['ELK']

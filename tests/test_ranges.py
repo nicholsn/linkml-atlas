@@ -1,13 +1,11 @@
 """Scalar choices in a linkml:Any slot should not invent object links."""
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from model import build
+from linkml_atlas.model import build
 
 
 class ScalarRangeTest(unittest.TestCase):

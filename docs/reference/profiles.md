@@ -4,7 +4,7 @@ A profile is a YAML or JSON object controlling presentation and shortcuts in a g
 
 ## Selection and precedence
 
-[Configure a visualization profile](../how-to/profiles.md) gives a working example. The [profile loader](../../profiles.py) checks field types strictly and rejects unknown keys.
+[Configure a visualization profile](../how-to/profiles.md) gives a working example. The [profile loader](../../linkml_atlas/profiles.py) checks field types strictly and rejects unknown keys.
 
 | Generator argument | Profile source |
 | --- | --- |

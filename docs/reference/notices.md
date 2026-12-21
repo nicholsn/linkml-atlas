@@ -19,4 +19,4 @@ The schema snapshots are from Nolan Nichols's [LOKF 0.12.0](https://github.com/n
 
 ## Gallery and documentation
 
-The [schema manifest](../../examples/schemas/sources.json) identifies each gallery release. The [schema evaluation](../../generalization.md) links to the distribution terms. The [Diátaxis framework](https://diataxis.fr/) by Daniele Procida informed the organization of this guide.
+The [schema manifest](../../examples/schemas/sources.json) identifies each gallery release. The [schema evaluation](../reviews/generalization.md) links to the distribution terms. The [Diátaxis framework](https://diataxis.fr/) by Daniele Procida informed the organization of this guide.

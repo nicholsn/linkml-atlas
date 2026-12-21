@@ -10,9 +10,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from model import build
-from generate import add_inferred
-from profiles import Profile
+from linkml_atlas.model import build
+from linkml_atlas.generate import add_inferred
+from linkml_atlas.profiles import Profile
 
 EXAMPLES = ROOT / "examples"
 

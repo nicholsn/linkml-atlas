@@ -2,13 +2,12 @@
 
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
+from linkml_atlas.generate import add_inferred, dataset
+
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-sys.path.insert(0, str(EXAMPLES.parent))
-from generate import dataset, add_inferred
 
 
 class AcmeSnapshot(unittest.TestCase):

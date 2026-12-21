@@ -2,16 +2,14 @@
 from copy import deepcopy
 import json
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from compare import compare
-from generate import compact
-from model import build
+from linkml_atlas.compare import compare
+from linkml_atlas.generate import compact
+from linkml_atlas.model import build
 
 
 def project():

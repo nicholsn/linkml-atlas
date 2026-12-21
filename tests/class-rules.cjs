@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const gallery=process.argv[2]||path.join(root,'gallery');
-const {compare,csv}=vm.compileFunction(fs.readFileSync(path.join(root,'class-compare.js'),'utf8')+
+const {compare,csv}=vm.compileFunction(fs.readFileSync(path.join(root,'viewer/matrix/class-compare.js'),'utf8')+
   '\nreturn AtlasClassCompare')();
 
 const field={name:'quantity',range:'integer',cardinality:'0..1',declared:true};

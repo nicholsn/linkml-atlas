@@ -8,7 +8,10 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</script>')[0]);
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
-const files = ['vendor/cytoscape.bundled.js','force.js','network.js','graph.js'];
+const files = [
+  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
+  'viewer/graph/graph.js'
+];
 const source = files.map(read).join('\n;\n');
 const {project, layout, fold, subset} = vm.compileFunction(
   source + '\nreturn {...AtlasGraph, fold:AtlasNetwork.fold, subset:AtlasNetwork.subset};', ['ELK']

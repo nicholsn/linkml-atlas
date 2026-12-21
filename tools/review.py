@@ -33,7 +33,7 @@ PAGES_PROFILES = ("biolink", "nmdc", "mixs", "meta")
 def stage_pages(destination, build, viewers, references):
     """Assemble the public site from the verified build and selected source files."""
     from pages_chrome import with_navigation
-    from pages_guide import render_guide
+    from pages_guide import GITHUB, render_guide
     from check_guide import check_guide
 
     destination.mkdir(parents=True, exist_ok=False)
@@ -65,9 +65,9 @@ def stage_pages(destination, build, viewers, references):
         page((ROOT / "pages" / source).read_text(encoding="utf-8"), name)
 
     gallery = (ROOT / "gallery" / "index.html").read_text(encoding="utf-8")
-    for name in ("product-review.md", "generalization.md"):
+    for name in ("docs/reviews/product-review.md", "docs/reviews/generalization.md"):
         gallery = gallery.replace(f'href="../{name}"',
-                                  f'href="https://github.com/nicholsn/linkml-atlas/blob/main/{name}"')
+                                  f'href="{GITHUB}{name}"')
     page(gallery, "gallery/index.html")
     copy(ROOT / "pages/guide.css", "guide/guide.css")
     for name, content in render_guide(ROOT, destination):
@@ -90,11 +90,10 @@ def main():
     env["NODE_PATH"] = os.pathsep.join(map(str, paths))
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for folder in ("examples", "profiles", "tools", "tests", "vendor", "pages", "docs"):
+        for folder in ("linkml_atlas", "viewer", "examples", "profiles", "tools", "tests", "vendor", "pages", "docs"):
             shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        for pattern in ("*.py", "*.js", "*.css", "viewer.html", "LICENSE", "NOTICE"):
-            for source in ROOT.glob(pattern):
-                shutil.copy2(source, root / source.name)
+        for name in ("generate.py", "import_lokf.py", "LICENSE", "NOTICE"):
+            shutil.copy2(ROOT / name, root / name)
 
         def run(*args):
             subprocess.run(args, check=True, cwd=root, env=env)
@@ -130,7 +129,7 @@ def main():
         viewers = {
             path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
             for pattern in ("*.html", "gallery/*.html")
-            for path in root.glob(pattern) if path.name not in ("viewer.html", "index.html")
+            for path in root.glob(pattern) if path.name != "index.html"
         }
         manifest = ROOT / "tests" / "viewers.json"
         checksums = json.loads(manifest.read_text())

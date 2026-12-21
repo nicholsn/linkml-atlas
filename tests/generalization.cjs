@@ -7,7 +7,10 @@ const assert = require('node:assert/strict');
 const root = path.join(__dirname,'..');
 const gallery = process.argv[2] || path.join(root,'gallery');
 const read = name => fs.readFileSync(path.join(root,name),'utf8');
-const files = ['vendor/cytoscape.bundled.js','force.js','network.js','graph.js','subgraph.js'];
+const files = [
+  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
+  'viewer/graph/graph.js', 'viewer/sharing/subgraph.js'
+];
 const {unpack,project,layout,nodeText,frames,fold} = vm.compileFunction(
   files.map(read).join('\n;\n')+'\nreturn {...AtlasGraph,...AtlasSubgraph,...{frames:AtlasNetwork.frames,fold:AtlasNetwork.fold}}',
   ['ELK'])(require('../vendor/elk.bundled.js'));

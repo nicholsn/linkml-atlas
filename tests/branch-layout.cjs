@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const ELK = require('../vendor/elk.bundled.js');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const [acme] = JSON.parse(read('dependencies.html').split('id="data">')[1].split('</script>')[0]);
-const source = read('graph.js') + '\n' + read('branches.js');
+const source = read('viewer/graph/graph.js') + '\n' + read('viewer/graph/branches.js');
 const {project, layout, branchGroups, toggleBranch, growLayout} =
   vm.compileFunction(source + '\nreturn {...AtlasGraph,growLayout}', ['ELK'])(ELK);
 

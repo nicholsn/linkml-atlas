@@ -12,7 +12,7 @@ for(const event of ['jsdomError','error'])vc.on(event,e=>errors.push(e));
 // Check distances independently with Floyd–Warshall, including unreachable
 // destinations and cyclic routes when inferred links are enabled.
 function distances({nodes,edges,inferred}){
-  const {shortest}=vm.compileFunction(read('paths.js')+'\nreturn AtlasPaths;')();
+  const {shortest}=vm.compileFunction(read('viewer/graph/paths.js')+'\nreturn AtlasPaths;')();
   const links=edges.concat(inferred),ids=nodes.map(n=>n.id);
   let checked=0;
   for(const predicates of [null,['dependsOn','derivedFrom'],['relatedTo','fields','about','derivedFrom'],[]]){

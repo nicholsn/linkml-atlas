@@ -4,7 +4,7 @@ from pathlib import Path
 from linkml_runtime import URI_TO_LOCAL
 from linkml_runtime.utils import schemaview
 
-from generate import dataset, render
+from linkml_atlas.generate import dataset, render
 
 _load_schema = schemaview.load_schema_wrap
 

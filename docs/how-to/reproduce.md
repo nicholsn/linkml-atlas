@@ -13,7 +13,7 @@ npm ci
 
 The [review harness](../../tools/review.py) rebuilds the examples in a temporary copy, runs the Python and JavaScript tests, compares reference figures and measurements byte for byte, and verifies the standalone HTML checksums. With `--write-examples` it also copies the verified viewers into the checkout. Omit the flag to run checks alone.
 
-Open `demo.html`, `acme.html` or `gallery/index.html` in your browser. For the source inputs and expected results, see the [schema evaluation](../../generalization.md), [Acme layout review](../../acme-review.md), [product review](../../product-review.md) and [earlier prototype findings](../../review-plan.md).
+Open `demo.html`, `acme.html` or `gallery/index.html` in your browser. For the source inputs and expected results, see the [schema evaluation](../reviews/generalization.md), [Acme layout review](../reviews/acme-review.md), [product review](../reviews/product-review.md) and [earlier prototype findings](../reviews/review-plan.md).
 
 ## Investigate a failure
 

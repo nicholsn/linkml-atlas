@@ -40,7 +40,7 @@ def check_guide(site: Path):
     # Check old destinations even if the HTML fallback changes. Redirects
     # and fallback links cannot substitute for ordinary guide navigation.
     pages[root].links.extend((url, False) for url in BOOKMARKS.values())
-    for path in (site / "index.html", site / "open/index.html"):
+    for path in (site / "index.html", site / "open/index.html", site / "gallery/index.html"):
         pages[path] = Page(path)
 
     for source, page in pages.items():

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import yaml
 from linkml_runtime import SchemaView
 
-from profiles import load_profile
+from .profiles import load_profile
 
 
 def cardinality(slot):

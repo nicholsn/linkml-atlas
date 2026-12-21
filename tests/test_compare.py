@@ -2,17 +2,14 @@
 
 from copy import deepcopy
 from pathlib import Path
-import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from compare import compare
+from linkml_atlas.compare import compare
+from linkml_atlas.model import build
 
 
 class VersionReview(unittest.TestCase):
     def test_film_releases(self):
-        from model import build
-
         examples = Path(__file__).resolve().parents[1] / "examples"
         old = build(examples / "previous.yaml")
         new = build(examples / "film.yaml", examples / "data.yaml")

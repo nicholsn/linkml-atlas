@@ -55,6 +55,9 @@ ICONS = {
 }
 
 
+GUIDE_DIRS = {Path('docs', section) for section in ICONS}
+
+
 def contents(root):
     """GUIDE.md defines section order and the short labels in the sidebar."""
     doc = ET.fromstring('<main>' + markdown.markdown((root / 'GUIDE.md').read_text(encoding='utf-8')) + '</main>')
@@ -108,7 +111,7 @@ class ResolveLinks(Treeprocessor):
                     raise ValueError(f"Missing link in {self.source}: {path}")
                 if path == 'GUIDE.md':
                     target = 'guide/'
-                elif path.startswith('docs/') and path.endswith('.md'):
+                elif path.endswith('.md') and Path(path).parent in GUIDE_DIRS:
                     target = 'guide/' + path[5:-3] + '/'
                 elif path.startswith('docs/tutorials/files/'):
                     target = 'guide/tutorials/files/' + Path(path).name

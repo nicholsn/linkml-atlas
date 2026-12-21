@@ -1,14 +1,13 @@
 """Check hierarchy metadata independently of the network projection."""
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
+from linkml_atlas.model import build
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from model import build
 
 
 def project(slots, classes):

@@ -4,7 +4,7 @@ The standalone Atlas generator creates a self-contained viewer and an optional J
 
 ## Usage
 
-Run [generate.py](../../generate.py) from the project root with Python 3.12 and the [Atlas dependencies](../how-to/generate.md).
+Run [generate.py](../../generate.py) from the project root with Python 3.12 and the [Atlas dependencies](../how-to/generate.md). From that directory, `python -m linkml_atlas` accepts the same arguments as `python generate.py`.
 
 ```text
 python generate.py SCHEMA [options] -o OUTPUT.html

@@ -5,7 +5,7 @@ import unittest
 
 import yaml
 
-from model import build
+from linkml_atlas.model import build
 
 FILES = Path(__file__).resolve().parents[1] / "docs/tutorials/files"
 

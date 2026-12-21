@@ -12,6 +12,9 @@ from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from linkml_atlas.assets import NOTICES, TEMPLATE, VIEWER_ASSETS
+
 PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 CORE = {
     "pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
@@ -25,7 +28,16 @@ LICENSE_HASH = "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5
 CPYTHON = "https://raw.githubusercontent.com/python/cpython/v3.14.2/"
 CPYTHON_LICENSE_HASH = "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
 PACKAGES = ("pydantic", "pyyaml", "requests", "click", "deprecated", "jsonschema", "pyparsing")
-SOURCES = ("generate.py", "model.py", "compare.py", "profiles.py", "viewer.html", "LICENSE", "NOTICE")
+
+
+def write_application(archive):
+    """Preserve the checkout layout in Pyodide without shipping local data."""
+    for module in ("__init__", "assets", "generate", "model", "compare", "profiles"):
+        filename = f"linkml_atlas/{module}.py"
+        archive.write(ROOT / filename, filename)
+    for filename in (TEMPLATE, *VIEWER_ASSETS.values(), *NOTICES.values()):
+        archive.write(ROOT / filename, filename)
+    archive.write(ROOT / "pages/browser.py", "atlas_browser.py")
 
 
 def prepare_runtime(target):
@@ -74,13 +86,7 @@ def bundle(target):
                     for name in archive.namelist():
                         if not name.endswith("/"):
                             out.writestr(name, archive.read(name))
-            for filename in (*SOURCES, *(p.name for p in ROOT.glob("*.js")),
-                             *(p.name for p in ROOT.glob("*.css"))):
-                out.write(ROOT / filename, filename)
-            for path in sorted((ROOT / "vendor").iterdir()):
-                if path.is_file():
-                    out.write(path, path.relative_to(ROOT).as_posix())
-            out.write(ROOT / "pages" / "browser.py", "atlas_browser.py")
+            write_application(out)
 
 
 def write_package_notices(target):
