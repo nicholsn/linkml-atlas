@@ -8,13 +8,18 @@
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <nav class="site-nav" aria-label="Atlas"><a href="./">LinkML Atlas</a><a href="open/">Open local files</a><a href="gallery/">Schema gallery</a><a href="guide/">User guide</a></nav>
   <main>
-    <header>
-      <h1>LinkML Atlas</h1>
-      <p>See how your LinkML classes fit together, what they inherit, and how their records connect. Atlas uses VOWL-inspired diagrams and lets you inspect constraints and instance links from the same viewer.</p>
-      <div class="actions"><a class="button" href="open/">Open a schema</a><a href="guide/">Read the user guide</a></div>
-      <p class="note">Use your own YAML or JSON files in the browser. Schema and data files stay on your device.</p>
+    <header class="hero">
+      <div>
+        <h1>LinkML Atlas</h1>
+        <p>Explore class hierarchies, inherited attributes, and instance relationships in an interactive LinkML graph.</p>
+        <div class="actions"><a class="button" href="open/">Open a schema</a><a class="button secondary" href="demo.html">Try the film demo</a></div>
+        <p class="note">Open your own YAML or JSON files. Your schema and data stay on your device.</p>
+      </div>
+      <a class="hero-preview" href="demo.html">
+        <img src="figures/movie.svg" alt="" width="1034" height="586">
+        <span>Explore the Movie class <span aria-hidden="true">→</span></span>
+      </a>
     </header>
     <section aria-labelledby="examples-title">
       <h2 id="examples-title">Try an example</h2>

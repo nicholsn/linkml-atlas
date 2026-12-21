@@ -147,6 +147,8 @@ The **Groups** panel works across Schema, Instances and Versions. Folding change
 
 ### Navigation
 
+In a hosted viewer, select **Home** or the **LinkML Atlas** logo in the top bar to return to the landing page. The same bar links to the film demo, schema gallery, local-file workspace, and this guide. Standalone HTML exports work offline.
+
 Search accepts class and field names or record names and values. Press Enter for the first result. Selecting a node inspects it. Choose **Focus here**, double-click a node or press Shift + Enter to start from it. By default a hop follows incoming and outgoing links. A one-hop view includes links incident to the focus. The second hop adds links incident to its immediate neighbors. An unfiltered view keeps both roles of an expanded relationship class together.
 
 Drag the background to pan. Scroll or use **+** and **−** to zoom. **Fit** frames the projection. Dense focused views start at a readable scale. **Center selection** returns to the selected item when the overview would be small. Browser storage is local to the browser and view. When it is unavailable, positions last for the session. Manual placement can introduce overlaps.

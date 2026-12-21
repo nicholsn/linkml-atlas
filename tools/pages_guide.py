@@ -60,6 +60,4 @@ def render_guide(root, destination):
     toc = "<details><summary>On this page</summary>" + renderer.toc + "</details>"
     body = body.replace("</h1>", "</h1>" + toc, 1)
     template = (root / "pages" / "guide.html").read_text(encoding="utf-8")
-    guide = destination / "guide"
-    guide.mkdir()
-    (guide / "index.html").write_text(template.replace("<!-- guide -->", body), encoding="utf-8")
+    return template.replace("<!-- guide -->", body)

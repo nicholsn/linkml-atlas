@@ -115,6 +115,7 @@ const AtlasViews=(()=>{
     // Capture the clean document once, before populating controls or drawing
     // anything. Do not serialize the open dialog, search results or library.
     const clean=document.documentElement.cloneNode(true);
+    clean.querySelectorAll('[data-atlas-site]').forEach(element=>element.remove());
     for(const id of ['data','savedView'])clean.querySelector('#'+id).textContent='';
     const dialog=$('viewsDialog'),input=$('viewName'),status=$('viewStatus');
     let embedded=null;

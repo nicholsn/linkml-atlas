@@ -194,7 +194,11 @@ async function checkParallelEdges(){
 }
 
 async function main(){
-  const first=await boot(read('acme-lineage.html'));
+  const hosted=read('acme-lineage.html')
+    .replace('</head>','<link data-atlas-site rel="stylesheet" href="chrome.css"></head>')
+    .replace('<body>','<body><div data-atlas-site><a href="../">Atlas home</a></div>');
+  const first=await boot(hosted);
+  assert.equal(first.all('[data-atlas-site]').length,2);
   const drawing=first.snapshot();
   assert.equal(drawing.nodes.length,8);assert.equal(drawing.routes.length,8);
   const base=['dependsOn','dependsOn','derivedFrom','derivedFrom'];
@@ -204,6 +208,7 @@ async function main(){
   assert.deepEqual(first.snapshot(),drawing,'Sharing changed the sender’s drawing');
   assert(first.search('Analytics API').length,'Original data was lost on export');
   const copy=await checkCopy(share,drawing,[...base,...Array(4).fill('fields')]);
+  assert.equal(copy.all('[data-atlas-site]').length,0,'Standalone export kept site navigation or CSS');
   assert.equal(copy.script('savedView').name,title);
   assert.equal(copy.search('fields').length,4,'A manually expanded branch should be searchable');
   copy.click(copy.all('#results button')[0]);

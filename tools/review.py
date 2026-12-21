@@ -32,6 +32,7 @@ PAGES_PROFILES = ("biolink", "nmdc", "mixs", "meta")
 
 def stage_pages(destination, build, viewers, references):
     """Assemble the public site from the verified build and selected source files."""
+    from pages_chrome import with_navigation
     from pages_guide import render_guide
 
     destination.mkdir(parents=True, exist_ok=False)
@@ -41,8 +42,13 @@ def stage_pages(destination, build, viewers, references):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
 
+    def page(markup, name, *, viewer=False):
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(with_navigation(markup, name, viewer=viewer), encoding="utf-8")
+
     for name in sorted(viewers):
-        copy(build / name, name)
+        page((build / name).read_text(encoding="utf-8"), name, viewer=True)
     for name in sorted(references):
         if name.parent == Path("gallery"):
             copy(build / name, name)
@@ -50,22 +56,18 @@ def stage_pages(destination, build, viewers, references):
         copy(ROOT / name, name)
     for source in sorted((ROOT / "figures").glob("*.svg")):
         copy(source, source.relative_to(ROOT))
-    for source, name in (("index.html", "index.html"), ("site.css", "site.css"),
-                         ("open.html", "open/index.html"), ("open.js", "open/open.js"),
-                         ("open-worker.js", "open/open-worker.js")):
+    for source, name in (("site.css", "site.css"), ("chrome.css", "chrome.css"),
+                         ("open.js", "open/open.js"), ("open-worker.js", "open/open-worker.js")):
         copy(ROOT / "pages" / source, name)
+    for source, name in (("index.html", "index.html"), ("open.html", "open/index.html")):
+        page((ROOT / "pages" / source).read_text(encoding="utf-8"), name)
 
     gallery = (ROOT / "gallery" / "index.html").read_text(encoding="utf-8")
-    gallery = gallery.replace("<strong>LinkML Atlas</strong>",
-                              '<strong><a href="../">LinkML Atlas</a></strong>')
-    gallery = gallery.replace('<a href="#results">Compare results ↓</a>',
-                              '<a href="../open/">Open files</a><a href="../guide/">User guide</a>'
-                              '<a href="#results">Compare results ↓</a>')
     for name in ("product-review.md", "generalization.md"):
         gallery = gallery.replace(f'href="../{name}"',
                                   f'href="https://github.com/nicholsn/linkml-atlas/blob/main/{name}"')
-    (destination / "gallery" / "index.html").write_text(gallery, encoding="utf-8")
-    render_guide(ROOT, destination)
+    page(gallery, "gallery/index.html")
+    page(render_guide(ROOT, destination), "guide/index.html")
 
 
 def main():
