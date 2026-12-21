@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const ELK = require('../vendor/elk.bundled.js');
+const ELK = require('../src/linkml_atlas/vendor/elk.bundled.js');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(process.argv[2] || path.join(root, 'demo.html'), 'utf8');
-const code = fs.readFileSync(path.join(root, 'viewer/graph/graph.js'), 'utf8');
+const code = fs.readFileSync(path.join(root, 'src/linkml_atlas/viewer/graph/graph.js'), 'utf8');
 const graphs = JSON.parse(html.split('id="data">')[1].split('</script>')[0]);
 const acme = graphs.find(g => g.instances.bundle === 'Acme Knowledge Bundle');
 assert(acme, 'Expected the full Acme snapshot');

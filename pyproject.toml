@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "linkml-atlas"
+version = "0.1.0"
+description = "Generate standalone interactive HTML for LinkML schemas and instance data"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Nolan Nichols"}]
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-CONTENT", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+    "linkml-runtime==1.12.1",
+    "PyYAML==6.0.4",
+    "pydantic>=2.13.5,<3",
+]
+
+[project.optional-dependencies]
+lokf = ["lokf==0.12.0"]
+site = ["Markdown==3.10.2"]
+
+[project.scripts]
+gen-atlas = "linkml_atlas.cli:main"
+gen-atlas-lokf = "linkml_atlas.import_lokf:main"
+
+[project.urls]
+Homepage = "https://www.nolan-nichols.com/linkml-atlas/"
+Documentation = "https://www.nolan-nichols.com/linkml-atlas/guide/"
+Repository = "https://github.com/nicholsn/linkml-atlas"
+Issues = "https://github.com/nicholsn/linkml-atlas/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/linkml_atlas"]
+
+# Only the inputs needed by --demo and --acme travel with the application.
+[tool.hatch.build.targets.wheel.force-include]
+"examples/film.yaml" = "linkml_atlas/examples/film.yaml"
+"examples/base.yaml" = "linkml_atlas/examples/base.yaml"
+"examples/data.yaml" = "linkml_atlas/examples/data.yaml"
+"examples/previous.yaml" = "linkml_atlas/examples/previous.yaml"
+"examples/lokf.yaml" = "linkml_atlas/examples/lokf.yaml"
+"examples/lokf-0.11.0.yaml" = "linkml_atlas/examples/lokf-0.11.0.yaml"
+"examples/acme-full.json" = "linkml_atlas/examples/acme-full.json"
+"examples/acme-links.json" = "linkml_atlas/examples/acme-links.json"
+"LICENSE" = "linkml_atlas/LICENSE"
+"NOTICE" = "linkml_atlas/NOTICE"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/linkml_atlas",
+    "/examples/film.yaml", "/examples/base.yaml", "/examples/data.yaml", "/examples/previous.yaml",
+    "/examples/lokf.yaml", "/examples/lokf-0.11.0.yaml",
+    "/examples/acme-full.json", "/examples/acme-links.json",
+]

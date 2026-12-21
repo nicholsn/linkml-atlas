@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),dir=process.argv[2]||path.join(root,'gallery');
 const source=['class-compare.js','class-cluster.js','class-cuts.js','dendrogram.js','class-matrix.js']
-  .map(file=>fs.readFileSync(path.join(root,'viewer/matrix',file),'utf8')).join('\n');
+  .map(file=>fs.readFileSync(path.join(root,'src/linkml_atlas/viewer/matrix',file),'utf8')).join('\n');
 const {build,sorted,scopes,csv,svg,arrange,identicalGroups,project}=vm.compileFunction(source+'\nreturn {...AtlasClassMatrix,...AtlasTrees,project:AtlasCuts.project};')();
 const [g]=JSON.parse(fs.readFileSync(path.join(dir,'mixs-matrix.html'),'utf8').split('id="data">')[1].split('</script>')[0]);
 const ids=g.initialMatrix;

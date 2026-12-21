@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const project = path.resolve(process.argv[2] || process.cwd());
 const modules = path.join(project, 'node_modules');
-const vendor = path.resolve(__dirname, '../vendor');
+const vendor = path.resolve(__dirname, '../src/linkml_atlas/vendor');
 const libraries = {
   'cytoscape': '3.34.3',
   'cytoscape-fcose': '2.2.0',

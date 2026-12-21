@@ -8,15 +8,15 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</script>')[0]);
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
-assert(film && acme, 'Generate both demo datasets with generate.py --demo');
+assert(film && acme, 'Generate both demo datasets with gen-atlas --demo');
 const files = [
-  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
-  'viewer/graph/graph.js', 'viewer/graph/branches.js', 'viewer/sharing/subgraph.js'
+  'src/linkml_atlas/vendor/cytoscape.bundled.js', 'src/linkml_atlas/viewer/graph/force.js', 'src/linkml_atlas/viewer/graph/network.js',
+  'src/linkml_atlas/viewer/graph/graph.js', 'src/linkml_atlas/viewer/graph/branches.js', 'src/linkml_atlas/viewer/sharing/subgraph.js'
 ];
 const source = files.map(read).join('\n;\n');
 const {project, layout, prepare, frames, liveRoutes} = vm.compileFunction(
   source + '\nreturn {...AtlasGraph, ...AtlasSubgraph, frames:AtlasNetwork.frames, liveRoutes:AtlasNetwork.routes};', ['ELK']
-)(require('../vendor/elk.bundled.js'));
+)(require('../src/linkml_atlas/vendor/elk.bundled.js'));
 
 const epsilon = .01;
 const metric = 'https://acme.example/knowledge/metrics/weekly-active-users';

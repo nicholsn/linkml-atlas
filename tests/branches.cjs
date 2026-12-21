@@ -8,9 +8,9 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(process.argv[2] || path.join(root, 'demo.html'), 'utf8');
 const graphs = JSON.parse(html.split('id="data">')[1].split('</script>')[0]);
 const acme = graphs.find(g => g.instances.bundle === 'Acme Knowledge Bundle');
-const source = fs.readFileSync(path.join(root, 'viewer/graph/graph.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'src/linkml_atlas/viewer/graph/graph.js'), 'utf8');
 const {project, branchGroups, toggleBranch} =
-  vm.compileFunction(source + '\nreturn AtlasGraph;', ['ELK'])(require('../vendor/elk.bundled.js'));
+  vm.compileFunction(source + '\nreturn AtlasGraph;', ['ELK'])(require('../src/linkml_atlas/vendor/elk.bundled.js'));
 const metric = 'https://acme.example/knowledge/metrics/weekly-active-users';
 const table = 'https://acme.example/knowledge/tables/user-events';
 const computation = 'https://acme.example/knowledge/computations/weekly-active-users-count';

@@ -2,17 +2,16 @@
 
 import json
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 from linkml_atlas.model import build
 from linkml_atlas.generate import add_inferred
 from linkml_atlas.profiles import Profile
+
+ROOT = Path(__file__).resolve().parents[1]
 
 EXAMPLES = ROOT / "examples"
 
@@ -43,7 +42,7 @@ class ProfileTest(unittest.TestCase):
         plain = build(*args)
         custom = build(*args, profile="film")
         self.assertNotIn("profile", plain)
-        self.assertEqual(custom, build(*args, profile=ROOT / "profiles" / "film.yaml"))
+        self.assertEqual(custom, build(*args, profile=ROOT / "src/linkml_atlas/profiles" / "film.yaml"))
         self.assertEqual(custom["profile"]["focus"], "Movie")
         self.assertEqual(custom["profile"]["layout"], "types")
         self.assertEqual(custom["profile"]["trace"]["flow"], "both")
@@ -61,7 +60,7 @@ class ProfileTest(unittest.TestCase):
             graph = build(EXAMPLES / "film.yaml", profile=path)
         self.assertEqual(graph["profile"], {"comparisons": comparisons})
         self.assertNotIn("initialComparison", graph)
-        preset = Profile.model_validate(yaml.safe_load((ROOT / "profiles/mixs.yaml").read_text()))
+        preset = Profile.model_validate(yaml.safe_load((ROOT / "src/linkml_atlas/profiles/mixs.yaml").read_text()))
         self.assertEqual(preset.display()["comparisons"], [
             {"label": "MIMS vs MIGS bacteria", "left": "Mims", "right": "MigsBa"},
             {"label": "MIGS bacteria vs eukaryote", "left": "MigsBa", "right": "MigsEu"},
@@ -79,7 +78,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(graph["profile"], {"matrices": matrices})
         self.assertNotIn("initialMatrix", graph)
 
-        profile = Profile.model_validate(yaml.safe_load((ROOT / "profiles/mixs.yaml").read_text()))
+        profile = Profile.model_validate(yaml.safe_load((ROOT / "src/linkml_atlas/profiles/mixs.yaml").read_text()))
         matrix, = profile.display()["matrices"]
         schema = yaml.safe_load((EXAMPLES / "schemas/mixs/mixs.yaml").read_text())
         checklists = [name for name, cls in schema["classes"].items() if cls.get("is_a") == "Checklist"]

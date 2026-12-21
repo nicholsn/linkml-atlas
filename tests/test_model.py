@@ -1,15 +1,14 @@
 """End-to-end schema and instance projections using real SchemaView inputs."""
 import json
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 from linkml_atlas.model import build
+
+ROOT = Path(__file__).resolve().parents[1]
 
 EXAMPLES = ROOT / "examples"
 

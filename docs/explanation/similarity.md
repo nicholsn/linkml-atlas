@@ -33,7 +33,7 @@ The tree beside the matrix is a *dendrogram*. The column tree compares classes a
 
 Atlas builds each tree using **average linkage**. A join’s similarity is the mean score for every pair with one member on each side. When a branch of two classes meets a branch of three, Atlas averages six pair scores. Each original class carries equal weight, including classes with identical profiles.
 
-The [clustering algorithm](../../viewer/matrix/class-cluster.js) uses distance equal to one minus similarity. Identical profiles meet at zero distance, closest to the labels. Two empty profiles also meet there, but neither qualifies for **Closest pair**. Stable ordering resolves ties. An earlier join among equal scores carries no extra meaning.
+The [clustering algorithm](../../src/linkml_atlas/viewer/matrix/class-cluster.js) uses distance equal to one minus similarity. Identical profiles meet at zero distance, closest to the labels. Two empty profiles also meet there, but neither qualifies for **Closest pair**. Stable ordering resolves ties. An earlier join among equal scores carries no extra meaning.
 
 ## What a cut changes
 

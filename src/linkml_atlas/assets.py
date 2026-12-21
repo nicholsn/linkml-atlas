@@ -1,8 +1,17 @@
 """Viewer inputs shared by the offline generator and the browser runtime."""
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 TEMPLATE = "viewer/viewer.html"
+
+
+def resource(name):
+    """Locate packaged files, including the shared inputs of an editable install."""
+    path = ROOT / name
+    # Hatch copies the root notices and bundled demos when it builds the wheel.
+    if not path.exists() and ROOT.parent.name == "src" and name in ("examples", "LICENSE", "NOTICE"):
+        return ROOT.parents[1] / name
+    return path
 
 # Keys match placeholders in the HTML template, which controls execution order.
 VIEWER_ASSETS = {

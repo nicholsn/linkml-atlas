@@ -4,10 +4,10 @@ Give everyone who opens a generated viewer the same starting class, layout, reco
 
 ## Try a bundled profile
 
-From a [configured Atlas checkout](generate.md), select the [Film profile](../../profiles/film.yaml) by name.
+From a [configured Atlas checkout](generate.md), select the [Film profile](../../src/linkml_atlas/profiles/film.yaml) by name.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --data examples/data.yaml \
+gen-atlas examples/film.yaml --data examples/data.yaml \
   --profile film -o build/film-profile.html
 ```
 
@@ -42,7 +42,7 @@ comparisons:
 Run the generator with the new file.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --data examples/data.yaml \
+gen-atlas examples/film.yaml --data examples/data.yaml \
   --profile review.yaml --focus-record movie:after-rain -o build/review.html
 ```
 
@@ -54,7 +54,7 @@ Run the generator with the new file.
 
 - Copy the schema's `id` into `schemaId`. Use exact class and field names for `focus`, `classes` and `slots`. Pick scalar fields for labels.
 - Copy relationship labels as displayed in **Focus filters** into `predicates`. If the shortcut is missing, check that every label occurs in the active layer.
-- Remove the example comparison or replace its class IDs. Add a named matrix with the format in [mixs.yaml](../../profiles/mixs.yaml).
+- Remove the example comparison or replace its class IDs. Add a named matrix with the format in [mixs.yaml](../../src/linkml_atlas/profiles/mixs.yaml).
 - Rebuild the HTML after edits. Override just the launch settings with `--focus` or `--layout`. To check the generic behavior, replace the profile argument with `--profile none`.
 
 The [profile reference](../reference/profiles.md) covers dates, document layers, community settings and inferred links.

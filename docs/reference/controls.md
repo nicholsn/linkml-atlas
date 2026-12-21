@@ -45,7 +45,7 @@ The generator takes the name in the second column after [`--layout`](cli.md). Th
 | [Group by type](../../figures/acme-types.svg) | `types` | Records share a frame by type. Schema classes group by visible parent or role. |
 | [Community clusters](../../figures/acme-communities.svg) | `communities` | Markov clustering finds dense groups. fCoSE arranges the frames. The member with the most links inside a group supplies its heading. |
 
-Community detection skips type nodes. The [LOKF profile](../../profiles/lokf.yaml) also sets aside `Issue` and `KnowledgeBundle` records and ignores `covers`, `reported_in`, `isPartOf`, `hasPart` and `concepts` links during clustering. These items still appear in the drawing.
+Community detection skips type nodes. The [LOKF profile](../../src/linkml_atlas/profiles/lokf.yaml) also sets aside `Issue` and `KnowledgeBundle` records and ignores `covers`, `reported_in`, `isPartOf`, `hasPart` and `concepts` links during clustering. These items still appear in the drawing.
 
 ## Keyboard shortcuts
 

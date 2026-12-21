@@ -11,9 +11,9 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from linkml_atlas.assets import NOTICES, TEMPLATE, VIEWER_ASSETS, resource
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from linkml_atlas.assets import NOTICES, TEMPLATE, VIEWER_ASSETS
 
 PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 CORE = {
@@ -31,12 +31,10 @@ PACKAGES = ("pydantic", "pyyaml", "requests", "click", "deprecated", "jsonschema
 
 
 def write_application(archive):
-    """Preserve the checkout layout in Pyodide without shipping local data."""
-    for module in ("__init__", "assets", "generate", "model", "compare", "profiles"):
-        filename = f"linkml_atlas/{module}.py"
-        archive.write(ROOT / filename, filename)
-    for filename in (TEMPLATE, *VIEWER_ASSETS.values(), *NOTICES.values()):
-        archive.write(ROOT / filename, filename)
+    """Ship the projection and viewer without CLI-only dependencies or data."""
+    modules = ("__init__.py", "assets.py", "generate.py", "model.py", "compare.py", "profiles/__init__.py")
+    for filename in (*modules, TEMPLATE, *VIEWER_ASSETS.values(), *NOTICES.values()):
+        archive.write(resource(filename), f"linkml_atlas/{filename}")
     archive.write(ROOT / "pages/browser.py", "atlas_browser.py")
 
 

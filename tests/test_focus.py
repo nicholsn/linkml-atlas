@@ -9,16 +9,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from linkml_atlas import generate
+from linkml_atlas import cli, generate
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class FocusOptions(unittest.TestCase):
     def generate_graph(self, *args):
-        with patch.object(sys, 'argv', ['generate.py', *args, '-o', 'viewer.html']), \
-                patch.object(generate, 'render') as render:
-            generate.main()
+        with patch.object(sys, 'argv', ['gen-atlas', *args, '-o', 'viewer.html']), \
+                patch.object(cli, 'render') as render:
+            cli.main()
             return render.call_args.args[0][0]
 
     def test_acme_trace(self):

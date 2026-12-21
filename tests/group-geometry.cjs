@@ -9,13 +9,13 @@ const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</scri
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
 const files = [
-  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
-  'viewer/graph/graph.js'
+  'src/linkml_atlas/vendor/cytoscape.bundled.js', 'src/linkml_atlas/viewer/graph/force.js', 'src/linkml_atlas/viewer/graph/network.js',
+  'src/linkml_atlas/viewer/graph/graph.js'
 ];
 const source = files.map(read).join('\n;\n');
 const {project, layout, fold, subset} = vm.compileFunction(
   source + '\nreturn {...AtlasGraph, fold:AtlasNetwork.fold, subset:AtlasNetwork.subset};', ['ELK']
-)(require('../vendor/elk.bundled.js'));
+)(require('../src/linkml_atlas/vendor/elk.bundled.js'));
 
 let checked = 0;
 const rect = ({x,y,w,h}) => [x,y,w,h];

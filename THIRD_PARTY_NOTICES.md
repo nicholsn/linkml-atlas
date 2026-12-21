@@ -12,11 +12,11 @@ These materials are distributed under their upstream terms. The [Atlas notice](N
 | layout-base | 2.0.1 | MIT, with bundled JamaJS code under Apache-2.0. [iVis-at-Bilkent/layout-base](https://github.com/iVis-at-Bilkent/layout-base) |
 | elkjs | 0.12.1 | EPL-2.0. [elkjs source](https://github.com/kieler/elkjs/tree/0.12.1), [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk) |
 
-See the complete [Cytoscape and layout dependency notices](vendor/CYTOSCAPE-LICENSES.md) and the [ELK license](vendor/ELK-LICENSE.md). Both are embedded in generated viewers. Atlas bundles the Cytoscape dependencies with a seeded random stream for repeatable layouts. The elkjs bundle is unmodified. [WebVOWL](https://github.com/VisualDataWeb/WebVOWL) is a visual reference for Atlas.
+See the complete [Cytoscape and layout dependency notices](src/linkml_atlas/vendor/CYTOSCAPE-LICENSES.md) and the [ELK license](src/linkml_atlas/vendor/ELK-LICENSE.md). Both are embedded in generated viewers. Atlas bundles the Cytoscape dependencies with a seeded random stream for repeatable layouts. The elkjs bundle is unmodified. [WebVOWL](https://github.com/VisualDataWeb/WebVOWL) is a visual reference for Atlas.
 
 ## Python, browser, and build packages
 
-The Python CLI installs [LinkML Runtime](https://github.com/linkml/linkml-runtime) (CC0-1.0), [PyYAML](https://github.com/yaml/pyyaml) (MIT), and [Pydantic](https://github.com/pydantic/pydantic) (MIT) with their dependencies. See [requirements.txt](requirements.txt).
+The Python package installs [LinkML Runtime](https://github.com/linkml/linkml-runtime) (CC0-1.0), [PyYAML](https://github.com/yaml/pyyaml) (MIT), and [Pydantic](https://github.com/pydantic/pydantic) (MIT) with their dependencies. The optional `lokf` extra uses the [LOKF Python package](https://github.com/nicholsn/lokf/blob/v0.12.0/LICENSE) (Apache-2.0) for Markdown import. See [pyproject.toml](pyproject.toml) for dependency versions. The LOKF schemas and Acme data have separate terms, listed below.
 
 The web workspace redistributes [Pyodide 314.0.8](https://github.com/pyodide/pyodide/tree/314.0.8) (MPL-2.0), including its WebAssembly Python runtime, standard library, and selected wheels. The runtime's [license](https://www.nolan-nichols.com/linkml-atlas/open/runtime/LICENSE) and the generated [browser package notices](https://www.nolan-nichols.com/linkml-atlas/open/runtime/PACKAGE-NOTICES.txt) ship with the site. The wheels and Python archive retain their distribution metadata and bundled notices. The pinned [browser requirements](pages/browser-requirements.txt) and [runtime build script](tools/browser_assets.py) identify how the browser distribution is assembled.
 

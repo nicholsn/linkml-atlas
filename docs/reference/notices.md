@@ -9,9 +9,9 @@ The published site includes the [browser package notices](https://www.nolan-nich
 
 ## Layout engines
 
-The HTML includes [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.34.3 and [cytoscape-fcose](https://github.com/iVis-at-Bilkent/cytoscape.js-fcose) 2.2.0 with [dependency notices](../../vendor/CYTOSCAPE-LICENSES.md). The offline build uses a private seeded random stream for repeatable placement. To rebuild the bundled dependency, install the pinned packages listed in [tools/build-cytoscape.cjs](../../tools/build-cytoscape.cjs) in a separate directory, then run `node tools/build-cytoscape.cjs /path/to/that/directory`. Generating or viewing HTML needs no npm install.
+The HTML includes [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) 3.34.3 and [cytoscape-fcose](https://github.com/iVis-at-Bilkent/cytoscape.js-fcose) 2.2.0 with [dependency notices](../../src/linkml_atlas/vendor/CYTOSCAPE-LICENSES.md). The offline build uses a private seeded random stream for repeatable placement. To rebuild the bundled dependency, install the pinned packages listed in [tools/build-cytoscape.cjs](../../tools/build-cytoscape.cjs) in a separate directory, then run `node tools/build-cytoscape.cjs /path/to/that/directory`. Generating or viewing HTML needs no npm install.
 
-The unmodified [elkjs 0.12.1 bundle](https://www.npmjs.com/package/elkjs/v/0.12.1) is distributed under [EPL 2.0](../../vendor/ELK-LICENSE.md). See the [elkjs source](https://github.com/kieler/elkjs) and [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk). Its license is included in the generated HTML. For LinkML background see [SchemaView](https://linkml.io/linkml/developers/schemaview.html) and [property graph modeling](https://linkml.io/linkml/howtos/model-property-graphs.html).
+The unmodified [elkjs 0.12.1 bundle](https://www.npmjs.com/package/elkjs/v/0.12.1) is distributed under [EPL 2.0](../../src/linkml_atlas/vendor/ELK-LICENSE.md). See the [elkjs source](https://github.com/kieler/elkjs) and [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk). Its license is included in the generated HTML. For LinkML background see [SchemaView](https://linkml.io/linkml/developers/schemaview.html) and [property graph modeling](https://linkml.io/linkml/howtos/model-property-graphs.html).
 
 ## LOKF and Acme
 

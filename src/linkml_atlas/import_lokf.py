@@ -1,7 +1,7 @@
 """Package a local LOKF bundle as a LinkML KnowledgeBundle for Atlas.
 
-Run this script with the LOKF Python environment (tested with lokf 0.12.0).
-The generated JSON can be used without installing lokf in Atlas.
+Reading Markdown bundles requires the optional LOKF extra. The generated
+JSON and bundled Acme example work with the core Atlas installation.
 """
 
 import argparse
@@ -75,15 +75,21 @@ def save(path, data):
     path.write_text(payload + "\n", encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(*, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("bundle", type=Path, help="Directory containing index.md and the concepts")
     parser.add_argument("-o", "--output", required=True, type=Path)
     parser.add_argument("--links", type=Path, help="Separate JSON of additional local relatedTo links")
     args = parser.parse_args()
     if args.links and args.links.resolve() == args.output.resolve():
         parser.error("--links and --output need different files")
-    bundle = read_bundle(args.bundle)
+    try:
+        bundle = read_bundle(args.bundle)
+    except ModuleNotFoundError as exc:
+        if exc.name != "lokf":
+            raise
+        parser.error("Install the LOKF extra with python -m pip install 'linkml-atlas[lokf]' "
+                     "or, from the Atlas checkout, python -m pip install '.[lokf]'.")
     # Let the official parser handle YAML cardinalities, dates and Markdown.
     # docs() supplies missing IDs and keeps authored relations intact.
     save(args.output, {**bundle.meta, "concepts": bundle.docs()})
@@ -95,4 +101,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(prog="python -m linkml_atlas.import_lokf")

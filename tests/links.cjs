@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const {project,fragment,resolve}=vm.compileFunction(
-  read('viewer/graph/graph.js')+'\n'+read('viewer/graph/links.js')+'\nreturn {...AtlasLinks,project:AtlasGraph.project}',
+  read('src/linkml_atlas/viewer/graph/graph.js')+'\n'+read('src/linkml_atlas/viewer/graph/links.js')+'\nreturn {...AtlasLinks,project:AtlasGraph.project}',
   ['ELK'])(class {});
 const graphs=JSON.parse(read('demo.html').split('id="data">')[1].split('</script>')[0]);
 let checked=0;

@@ -4,13 +4,13 @@ A profile is a YAML or JSON object controlling presentation and shortcuts in a g
 
 ## Selection and precedence
 
-[Configure a visualization profile](../how-to/profiles.md) gives a working example. The [profile loader](../../linkml_atlas/profiles.py) checks field types strictly and rejects unknown keys.
+[Configure a visualization profile](../how-to/profiles.md) gives a working example. The [profile loader](../../src/linkml_atlas/profiles/__init__.py) checks field types strictly and rejects unknown keys.
 
 | Generator argument | Profile source |
 | --- | --- |
-| Omitted | Exact schema ID lookup in [defaults.yaml](../../profiles/defaults.yaml). Only LOKF currently has an automatic profile. Unlisted schemas use generic settings. |
+| Omitted | Exact schema ID lookup in [defaults.yaml](../../src/linkml_atlas/profiles/defaults.yaml). Only LOKF currently has an automatic profile. Unlisted schemas use generic settings. |
 | `--profile none` | Generic settings, even for a registered schema. |
-| `--profile film` | A bare name without an extension selects the corresponding YAML file in the project's `profiles` directory. |
+| `--profile film` | A bare name without an extension selects a profile bundled with the installed package. |
 | `--profile review.yaml` | Explicit file path, relative to the working directory or absolute. |
 
 An explicit profile replaces the automatic selection. The [command line](cli.md) can override the profile's focus and layout. Rebuild the viewer to pick up a changed profile. **Open local files** in the browser always uses generic settings.
@@ -19,12 +19,12 @@ An explicit profile replaces the automatic selection. The [command line](cli.md)
 
 | Name | Initial class | Distinctive settings |
 | --- | --- | --- |
-| [film](../../profiles/film.yaml) | `Movie` | Groups by type, adds the release year to movie labels and offers a cast trace. |
-| [lokf](../../profiles/lokf.yaml) | No profile focus | Concepts layer, record labels, dependency trace, community settings and inferred links. |
-| [biolink](../../profiles/biolink.yaml) | `gene to disease association` | Participant trace and fCoSE. |
-| [nmdc](../../profiles/nmdc.yaml) | `DataGeneration` | Inputs and outputs trace and fCoSE. |
-| [mixs](../../profiles/mixs.yaml) | `MimsSoil` | Three comparison pairs and a 13-checklist matrix. |
-| [meta](../../profiles/meta.yaml) | `schema_definition` | Class definition trace and fCoSE. |
+| [film](../../src/linkml_atlas/profiles/film.yaml) | `Movie` | Groups by type, adds the release year to movie labels and offers a cast trace. |
+| [lokf](../../src/linkml_atlas/profiles/lokf.yaml) | No profile focus | Concepts layer, record labels, dependency trace, community settings and inferred links. |
+| [biolink](../../src/linkml_atlas/profiles/biolink.yaml) | `gene to disease association` | Participant trace and fCoSE. |
+| [nmdc](../../src/linkml_atlas/profiles/nmdc.yaml) | `DataGeneration` | Inputs and outputs trace and fCoSE. |
+| [mixs](../../src/linkml_atlas/profiles/mixs.yaml) | `MimsSoil` | Three comparison pairs and a 13-checklist matrix. |
+| [meta](../../src/linkml_atlas/profiles/meta.yaml) | `schema_definition` | Class definition trace and fCoSE. |
 
 ## Top-level settings
 

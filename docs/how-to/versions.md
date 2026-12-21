@@ -7,7 +7,7 @@ Compare two versions of the same model to find structural changes that may affec
 Open the [Film demo](https://www.nolan-nichols.com/linkml-atlas/demo.html) to try the workflow with a baseline already included. For your own releases, follow the [Python setup instructions](generate.md) and pass the current schema first and the earlier schema after `--compare`.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --compare examples/previous.yaml --focus Movie -o film-review.html
+gen-atlas examples/film.yaml --compare examples/previous.yaml --focus Movie -o film-review.html
 ```
 
 Keep the imports used by each release beside that version. Open the HTML and choose **Versions**. If that control is missing, check that the viewer includes a baseline. If Atlas reports different schema IDs, confirm the files belong to the releases you intended to compare.

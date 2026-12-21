@@ -3,8 +3,8 @@
 /gallery/*.csv -text whitespace=cr-at-eol
 # Keep third-party snapshots and dependency bundles byte-for-byte.
 /examples/schemas/** -text -whitespace
-/vendor/** -text -whitespace
-/vendor/*.bundled.js linguist-vendored
+/src/linkml_atlas/vendor/** -text -whitespace
+/src/linkml_atlas/vendor/*.bundled.js linguist-vendored
 /gallery/*.svg linguist-generated
 /gallery/*.csv linguist-generated
 /figures/*.svg linguist-generated

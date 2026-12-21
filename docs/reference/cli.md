@@ -4,12 +4,12 @@ The standalone Atlas generator creates a self-contained viewer and an optional J
 
 ## Usage
 
-Run [generate.py](../../generate.py) from the project root with Python 3.12 and the [Atlas dependencies](../how-to/generate.md). From that directory, `python -m linkml_atlas` accepts the same arguments as `python generate.py`.
+After [installing Atlas](../how-to/generate.md#set-up-atlas), run `gen-atlas` from any directory in the active environment. The module command `python -m linkml_atlas` accepts the same arguments.
 
 ```text
-python generate.py SCHEMA [options] -o OUTPUT.html
-python generate.py --demo [options] -o OUTPUT.html
-python generate.py --acme [options] -o OUTPUT.html
+gen-atlas SCHEMA [options] -o OUTPUT.html
+gen-atlas --demo [options] -o OUTPUT.html
+gen-atlas --acme [options] -o OUTPUT.html
 ```
 
 ## Inputs and outputs
@@ -73,12 +73,27 @@ Choose either a pair or a matrix. Neither can open with `--focus-record`, `--all
 
 See [working generation commands](../how-to/generate.md#open-a-specific-pair) and [links that open existing viewers](links.md).
 
+## Python API
+
+Import `AtlasGenerator` from `linkml_atlas` and pass the schema path to its constructor. The [Python example](../how-to/generate.md#generate-from-a-python-script) uses the same Film files as the command-line examples.
+
+```python
+AtlasGenerator(schema).generate(
+    output, data=None, profile=None, focus=None, previous=None,
+    ir=None, schema_license=None,
+)
+```
+
+`output` is the destination HTML path. All other arguments to `generate` are optional and keyword-only. `previous` corresponds to `--compare` and `schema_license` corresponds to `--schema-license`. The remaining names match their command-line options. Paths accept strings or `pathlib.Path` objects.
+
+The method reports model warnings through Python’s `warnings` module and returns the output path as a `pathlib.Path`. For traversal presets or an initial matrix, use `gen-atlas`.
+
 ## LOKF importer
 
-[import_lokf.py](../../import_lokf.py) runs with the LOKF Python environment. See [Load a LOKF directory](../how-to/lokf.md).
+Importing Markdown requires the optional `lokf` extra. Use `gen-atlas-lokf` or `python -m linkml_atlas.import_lokf`. Both `gen-atlas --demo` and `gen-atlas --acme` work with the base installation. See [Load a LOKF directory](../how-to/lokf.md).
 
 ```text
-python import_lokf.py BUNDLE -o RECORDS.json [--links LINKS.json]
+gen-atlas-lokf BUNDLE -o RECORDS.json [--links LINKS.json]
 ```
 
 | Argument | Meaning |

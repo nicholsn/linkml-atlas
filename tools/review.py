@@ -53,8 +53,10 @@ def stage_pages(destination, build, viewers, references):
     for name in sorted(references):
         if name.parent == Path("gallery"):
             copy(build / name, name)
-    for name in ("examples/schemas/sources.json", *(f"profiles/{key}.yaml" for key in PAGES_PROFILES)):
-        copy(ROOT / name, name)
+    copy(ROOT / "examples/schemas/sources.json", "examples/schemas/sources.json")
+    for key in PAGES_PROFILES:
+        name = f"profiles/{key}.yaml"
+        copy(ROOT / "src/linkml_atlas" / name, name)
     for source in sorted((ROOT / "figures").glob("*.svg")):
         copy(source, source.relative_to(ROOT))
     for source, name in (("site.css", "site.css"), ("chrome.css", "chrome.css"),
@@ -65,6 +67,7 @@ def stage_pages(destination, build, viewers, references):
         page((ROOT / "pages" / source).read_text(encoding="utf-8"), name)
 
     gallery = (ROOT / "gallery" / "index.html").read_text(encoding="utf-8")
+    gallery = gallery.replace('href="../src/linkml_atlas/profiles/', 'href="../profiles/')
     for name in ("docs/reviews/product-review.md", "docs/reviews/generalization.md"):
         gallery = gallery.replace(f'href="../{name}"',
                                   f'href="{GITHUB}{name}"')
@@ -90,10 +93,8 @@ def main():
     env["NODE_PATH"] = os.pathsep.join(map(str, paths))
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for folder in ("linkml_atlas", "viewer", "examples", "profiles", "tools", "tests", "vendor", "pages", "docs"):
+        for folder in ("src", "examples", "tools", "tests", "pages", "docs"):
             shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
-        for name in ("generate.py", "import_lokf.py", "LICENSE", "NOTICE"):
-            shutil.copy2(ROOT / name, root / name)
 
         def run(*args):
             subprocess.run(args, check=True, cwd=root, env=env)
@@ -101,7 +102,7 @@ def main():
         python = (sys.executable, "-B")
         run(*python, "-m", "unittest", "discover", "-s", "tests")
         for preset in PRESETS:
-            run(*python, "generate.py", *preset.split())
+            run(*python, "-m", "linkml_atlas", *preset.split())
         run(*python, "tools/gallery.py")
         suites = {"class-rules.cjs", "class-matrix-data.cjs", "generalization.cjs", "generalization-viewer.cjs"}
         for task in EXPORTS:

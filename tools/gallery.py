@@ -4,11 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
+
+from linkml_atlas.generate import dataset, render, with_class_comparison, with_class_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from linkml_atlas.generate import dataset, render, with_class_comparison, with_class_matrix
 
 
 def main():

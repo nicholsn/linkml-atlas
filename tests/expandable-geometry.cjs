@@ -9,13 +9,13 @@ const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</scri
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
 const files = [
-  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
-  'viewer/graph/graph.js', 'viewer/sharing/subgraph.js', 'viewer/sharing/views.js'
+  'src/linkml_atlas/vendor/cytoscape.bundled.js', 'src/linkml_atlas/viewer/graph/force.js', 'src/linkml_atlas/viewer/graph/network.js',
+  'src/linkml_atlas/viewer/graph/graph.js', 'src/linkml_atlas/viewer/sharing/subgraph.js', 'src/linkml_atlas/viewer/sharing/views.js'
 ];
 const {project,layout,routes,fold,prepare,capture,hydrate,nodeText} = vm.compileFunction(
   files.map(read).join('\n;\n') +
   '\nreturn {...AtlasGraph,...AtlasViews,...AtlasSubgraph,fold:AtlasNetwork.fold,routes:AtlasNetwork.routes};', ['ELK']
-)(require('../vendor/elk.bundled.js'));
+)(require('../src/linkml_atlas/vendor/elk.bundled.js'));
 
 async function drawing(graph, direction, settings) {
   const s={mode:'instances',attrs:true,values:true,spacing:24,branches:new Map(),hops:0,

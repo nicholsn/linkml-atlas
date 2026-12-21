@@ -4,23 +4,27 @@ Use the Atlas command line to build a self-contained HTML file with nested impor
 
 ## Set up Atlas
 
-To work with local files without installing Python, [open them in the browser](open.md). For command-line generation, use Python 3.12. Run these commands in a terminal on macOS or Linux. If you already have the project, start in its root directory and skip the first two commands.
+To work with local files without installing Python, [open them in the browser](open.md). For command-line generation, we recommend Python 3.12. This guide uses the sample schemas in the repository. On macOS or Linux, run the following in a terminal. If you already have a checkout, start in its root directory and skip the first two commands.
 
 ```bash
 git clone https://github.com/nicholsn/linkml-atlas.git
 cd linkml-atlas
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install .
+gen-atlas --help
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` and substitute `.venv\Scripts\python.exe` for `.venv/bin/python` in the examples.
+On Windows, create the environment with `py -3.12 -m venv .venv`, activate it in PowerShell with `.\.venv\Scripts\Activate.ps1` and run the same install and help commands. For examples split over several lines, remove the trailing backslashes and join the lines with spaces.
+
+To use your own files without keeping a checkout, install from GitHub with `python -m pip install git+https://github.com/nicholsn/linkml-atlas.git` in an active virtual environment. Run `gen-atlas --demo -o demo.html` from any directory to try the bundled Film and Acme data. The base package includes both snapshots.
 
 ## Build from a schema and its imports
 
 Pass the main schema file. Keep the directory structure of its imports. The [film schema](../../examples/film.yaml) imports `base`, so [base.yaml](../../examples/base.yaml) must stay alongside it. Remote imports must be reachable during generation.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --focus Movie -o build/film.html
+gen-atlas examples/film.yaml --focus Movie -o build/film.html
 ```
 
 Open `build/film.html` in a browser. You should see **Movie** and its neighbors. For your schema, substitute the path and exact class name. Omit `--focus` for the profile default or the full schema overview. Quote class names that contain spaces.
@@ -30,7 +34,7 @@ Open `build/film.html` in a browser. You should see **Movie** and its neighbors.
 Add [one YAML or JSON document](../reference/inputs.md) and use the record identifier from that document.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --data examples/data.yaml \
+gen-atlas examples/film.yaml --data examples/data.yaml \
   --focus Movie --focus-record movie:after-rain \
   --ir build/film.json -o build/records.html
 ```
@@ -39,12 +43,25 @@ The viewer opens **Instances** at After Rain. Switch to **Schema** to see Movie.
 
 For a large dataset, add `--start-alone` to open just the selected record, then [expand branches](trace.md). For an overview, replace both focus arguments with `--all-records --layout communities`.
 
+## Generate from a Python script
+
+Use the same files from a script or notebook running in the Atlas environment. From the checkout root, run the following to write a viewer that opens on the schema. Select **Instances** to inspect the records.
+
+```python
+from linkml_atlas import AtlasGenerator
+
+atlas = AtlasGenerator("examples/film.yaml")
+atlas.generate("build/film-records.html", data="examples/data.yaml")
+```
+
+To generate a schema-only viewer, omit `data`. Use paths relative to the working directory or give absolute paths. See the [Python API](../reference/cli.md#python-api) for optional arguments and the return value.
+
 ## Compare schema versions
 
 Put the current file first and supply the older file with `--compare`. Keep each version's imports with that version.
 
 ```bash
-.venv/bin/python generate.py examples/film.yaml --compare examples/previous.yaml \
+gen-atlas examples/film.yaml --compare examples/previous.yaml \
   --focus Movie -o build/releases.html
 ```
 
@@ -55,7 +72,7 @@ Open **Versions** and [review the changes](versions.md). The Film example shows 
 Use two distinct class IDs from the current schema. This [MIxS viewer](https://www.nolan-nichols.com/linkml-atlas/gallery/mixs-comparison.html) opens on MIMS and MIGS bacteria.
 
 ```bash
-.venv/bin/python generate.py examples/schemas/mixs/mixs.yaml \
+gen-atlas examples/schemas/mixs/mixs.yaml \
   --profile mixs --compare-classes Mims MigsBa \
   --schema-license examples/schemas/mixs/LICENSE -o build/pair.html
 ```
@@ -65,7 +82,7 @@ Use two distinct class IDs from the current schema. This [MIxS viewer](https://w
 List the classes in the desired starting order. These cuts group fields at 50% similarity and classes at 70%. Omit the cuts and add `--cluster both` to start with all leaves visible.
 
 ```bash
-.venv/bin/python generate.py examples/schemas/mixs/mixs.yaml --profile mixs \
+gen-atlas examples/schemas/mixs/mixs.yaml --profile mixs \
   --matrix Mims MigsBa MigsEu MigsOrg MigsPl MigsVi Mimag Misag Miuvig \
     MimarksC MimarksS MimsMisip MimarksCMisip \
   --cut-rows 50 --cut-columns 70 \

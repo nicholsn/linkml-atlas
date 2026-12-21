@@ -8,12 +8,12 @@ const root = path.join(__dirname,'..');
 const gallery = process.argv[2] || path.join(root,'gallery');
 const read = name => fs.readFileSync(path.join(root,name),'utf8');
 const files = [
-  'vendor/cytoscape.bundled.js', 'viewer/graph/force.js', 'viewer/graph/network.js',
-  'viewer/graph/graph.js', 'viewer/sharing/subgraph.js'
+  'src/linkml_atlas/vendor/cytoscape.bundled.js', 'src/linkml_atlas/viewer/graph/force.js', 'src/linkml_atlas/viewer/graph/network.js',
+  'src/linkml_atlas/viewer/graph/graph.js', 'src/linkml_atlas/viewer/sharing/subgraph.js'
 ];
 const {unpack,project,layout,nodeText,frames,fold} = vm.compileFunction(
   files.map(read).join('\n;\n')+'\nreturn {...AtlasGraph,...AtlasSubgraph,...{frames:AtlasNetwork.frames,fold:AtlasNetwork.fold}}',
-  ['ELK'])(require('../vendor/elk.bundled.js'));
+  ['ELK'])(require('../src/linkml_atlas/vendor/elk.bundled.js'));
 
 function geometry({nodes,edges,map},heads=[]){
   assert(nodes.length>0 && nodes.length===map.size);

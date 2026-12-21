@@ -7,8 +7,6 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from pydantic.alias_generators import to_camel
 
-from .assets import ROOT
-
 
 class _Options(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, alias_generator=to_camel)
@@ -164,7 +162,7 @@ def load_profile(spec, schema):
     """Select the bundled default by schema ID, or use an explicit file."""
     if spec == "none":
         return Profile()
-    directory = ROOT / "profiles"
+    directory = Path(__file__).resolve().parent
     schema_id = schema.view.schema.id
     path = directory / "defaults.yaml"
     try:

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const ELK = require('../vendor/elk.bundled.js');
+const ELK = require('../src/linkml_atlas/vendor/elk.bundled.js');
 
 const root = path.join(__dirname, '..');
 const input = fs.readFileSync(process.argv[2] || path.join(root, 'demo.html'), 'utf8');
@@ -13,14 +13,14 @@ const data = input.match(/<script type="application\/json" id="data">([\s\S]*?)<
 const graphs = JSON.parse(data ? data[1] : input);
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const lokf = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
-assert(film && lokf, 'Generate the complete demo first with generate.py --demo');
+assert(film && lokf, 'Generate the complete demo first with gen-atlas --demo');
 assert.equal(lokf.version, '0.12.0');
 assert.equal(lokf.baseline.version, '0.11.0');
 const replacement = lokf.changes.find(c => c.id === 'Concept.superseded_by');
 assert.equal(replacement?.kind, 'relationship');
 assert.equal(replacement.status, 'added');
-const code = fs.readFileSync(path.join(root, 'viewer/graph/graph.js'), 'utf8');
-if (data) assert(input.includes(code), 'Regenerate the demo after modifying viewer/graph/graph.js');
+const code = fs.readFileSync(path.join(root, 'src/linkml_atlas/viewer/graph/graph.js'), 'utf8');
+if (data) assert(input.includes(code), 'Regenerate the demo after modifying src/linkml_atlas/viewer/graph/graph.js');
 // Keep the graph objects and bundled ELK in the same JavaScript realm.
 const { project, layout } = vm.compileFunction(code + '\nreturn AtlasGraph;', ['ELK'])(ELK);
 const epsilon = 0.01;

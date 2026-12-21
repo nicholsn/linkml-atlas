@@ -116,6 +116,8 @@ class ResolveLinks(Treeprocessor):
                 elif path.startswith('docs/tutorials/files/'):
                     target = 'guide/tutorials/files/' + Path(path).name
                     item.set("download", Path(path).name)
+                elif path.startswith("src/linkml_atlas/profiles/") and (self.site / "profiles" / Path(path).name).is_file():
+                    target = "profiles/" + Path(path).name
                 elif (self.site / path).is_file():
                     target = path
                 else:

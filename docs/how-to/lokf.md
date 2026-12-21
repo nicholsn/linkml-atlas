@@ -4,10 +4,10 @@ Turn a Linked Open Knowledge Format (LOKF) bundle of Markdown documents into an 
 
 ## Use the included Acme snapshot
 
-If you only need an example, use the [packaged Acme data](../../examples/acme-full.json) with the [Atlas environment](generate.md). The following command opens Weekly Active Users and follows two outgoing relationships for up to three hops.
+The [base Atlas installation](generate.md#set-up-atlas) includes [Acme data](../../examples/acme-full.json) for both `--demo` and `--acme`. You can use these snapshots without installing LOKF. The following command opens Weekly Active Users and follows two outgoing relationships for up to three hops.
 
 ```bash
-.venv/bin/python generate.py --acme --flow outgoing \
+gen-atlas --acme --flow outgoing \
   --follow dependsOn --follow derivedFrom --hops 3 -o build/dependencies.html
 ```
 
@@ -15,20 +15,24 @@ You can also [open the same dependency view](https://www.nolan-nichols.com/linkm
 
 ## Read a local Markdown bundle
 
-Use the LOKF Python environment for the import and the Atlas environment for generation. The instructions use [LOKF v0.12.0](https://github.com/nicholsn/lokf/tree/v0.12.0) and its Acme example. Run the following from the Atlas project root.
+Install the optional `lokf` extra in the same environment as Atlas. This adds the LOKF 0.12.0 parser. From the Atlas checkout root, run the following.
 
-If you already have that checkout with an installed environment, set `LOKF` to its directory. Otherwise, with Git and uv installed, prepare a sibling checkout.
+```bash
+python -m pip install '.[lokf]'
+gen-atlas-lokf --help
+```
+
+To try the Acme import, get the original Markdown files from [LOKF v0.12.0](https://github.com/nicholsn/lokf/tree/v0.12.0). If you already have that release, set `LOKF` to its directory and skip the clone.
 
 ```bash
 LOKF=../lokf-0.12.0
 git clone --branch v0.12.0 --depth 1 https://github.com/nicholsn/lokf.git "$LOKF"
-(cd "$LOKF" && uv sync)
 ```
 
 Point the importer at the bundle directory containing `index.md` and the typed concept documents. The importer uses LOKF's parser and reads the documents without executing computations or attesters.
 
 ```bash
-"$LOKF/.venv/bin/python" import_lokf.py "$LOKF/examples/acme-knowledge" \
+gen-atlas-lokf "$LOKF/examples/acme-knowledge" \
   -o build/bundle.json --links build/links.json
 ```
 
@@ -37,7 +41,7 @@ For Acme, expect eight concepts and ten inferred links. If the importer reports 
 ## Generate the viewer
 
 ```bash
-.venv/bin/python generate.py "$LOKF/lokf.yaml" --data build/bundle.json \
+gen-atlas "$LOKF/lokf.yaml" --data build/bundle.json \
   --inferred-links build/links.json --focus Metric \
   --focus-record https://acme.example/knowledge/metrics/weekly-active-users \
   -o build/bundle.html
@@ -49,6 +53,6 @@ Open the generated file and select **Concepts** to follow document links. Choose
 
 ## Check the import before sharing
 
-The [LOKF profile](../../profiles/lokf.yaml) activates by schema ID. If you use a different schema ID or extensions, [adapt the profile](profiles.md) and check the [link file format](../reference/profiles.md#inferred-links). Relative identifiers may need normalization. Investigate unresolved references in the generator output.
+The [LOKF profile](../../src/linkml_atlas/profiles/lokf.yaml) activates by schema ID. If you use a different schema ID or extensions, [adapt the profile](profiles.md) and check the [link file format](../reference/profiles.md#inferred-links). Relative identifiers may need normalization. Investigate unresolved references in the generator output.
 
 The full viewer includes document bodies and can contain code and evidence. [Review the shareable excerpt](redact.md) before distributing it.

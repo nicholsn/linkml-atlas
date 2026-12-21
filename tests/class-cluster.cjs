@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),dir=process.argv[2]||path.join(root,'gallery');
-const source=fs.readFileSync(path.join(root,'viewer/matrix/class-cluster.js'),'utf8');
+const source=fs.readFileSync(path.join(root,'src/linkml_atlas/viewer/matrix/class-cluster.js'),'utf8');
 const {cluster,leaves,similarity}=vm.compileFunction(source+'\nreturn AtlasCluster;')();
 const [A,R,C,O]=['Absent','Required','Recommended','Optional'];
 const metrics=['presence','status'];
