@@ -694,7 +694,7 @@ function attach(n,point){
   const k=n.r/Math.max(1,Math.hypot(dx,dy));
   return {x:n.x+k*dx,y:cy+k*dy};
 }
-const rawRoute=e=>AtlasGraph.rawRoute(placed,e);
+let rawRoute;
 function route(e){
   const path=e.members?{points:e.points.slice(),lx:e.lx,ly:e.ly}:rawRoute(e),points=path.points;
   const start=attach(display.map.get(e.source),points[0]),end=attach(display.map.get(e.target),points.at(-1));
@@ -774,6 +774,7 @@ function paint(){
   function include(x,y,w=0,h=0){
     x1=Math.min(x1,x-w/2);y1=Math.min(y1,y-h/2);x2=Math.max(x2,x+w/2);y2=Math.max(y2,y+h/2);
   }
+  rawRoute=AtlasNetwork.routes(placed);
   display=AtlasNetwork.fold(placed,rawRoute);
   const {frames}=display;
   const closed=frames.filter(f=>f.collapsed).length;

@@ -95,8 +95,17 @@ async function main(){
   assert($('fieldDialog').open&&$('fieldTitle').textContent.startsWith('released'));
   $('closeField').click();
   const before=node('Movie').getAttribute('transform');
+  const creditPath=()=>find('#map [data-edge="ActedIn"] path').getAttribute('d');
+  const original=creditPath();
   node('Movie').dispatchEvent(event('pointerdown',{clientX:25,clientY:35}));
   $('diagram').dispatchEvent(event('pointermove',{clientX:101,clientY:28}));
+  const moved=creditPath();
+  assert.notEqual(moved.split('L')[0],original.split('L')[0],'The stationary Person port must slide during drag');
+  const [x,y]=moved.split('L').at(-1).split(' ').map(Number);
+  const [cx,cy]=node('Movie').getAttribute('transform').slice(10,-1).split(' ').map(Number);
+  const circle=node('Movie').querySelector('circle.shape');
+  const radius=Math.hypot(x-cx,y-cy-Number(circle.getAttribute('cy')));
+  assert(Math.abs(radius-Number(circle.getAttribute('r')))<.01,'Arrow tip left the Movie circle');
   $('diagram').dispatchEvent(event('pointerup'));
   const after=node('Movie').getAttribute('transform');
   assert.notEqual(before,after);
@@ -104,8 +113,10 @@ async function main(){
   await set('direction','DOWN');await set('spacing','80');
   await set('direction','RIGHT');await set('spacing','24');
   assert.equal(node('Movie').getAttribute('transform'),after);
+  assert.equal(creditPath(),moved,'Restoring the pin changed the route');
   await click('reset');
   assert.equal(node('Movie').getAttribute('transform'),before);
+  assert.equal(creditPath(),original);
   assert.equal(w.localStorage.length,0);
   await click('expand');
   assert(node('ActedIn')&&node('LocationUse')&&node('Person')&&node('Place'));

@@ -239,6 +239,30 @@ const AtlasNetwork=(()=>{
     return {x:n.x+dx/k,y:n.y+dy/k};
   }
 
+  // Aim at the next bend from the visible shape. Unlike fixed ELK ports,
+  // these intersections slide continuously as the bearing changes.
+  function perimeter(n,p){
+    let box=n;
+    if(!n.record){
+      const cy=n.y-n.h/2+n.r,top=cy+n.r+13;
+      if(!n.lines.length||port(n,p).y<top){
+        const dx=p.x-n.x,dy=p.y-cy,k=n.r/(Math.hypot(dx,dy)||1);
+        return {x:n.x+dx*k,y:cy+dy*k};
+      }
+      const h=n.y+n.h/2-top;
+      box={x:n.x,y:top+h/2,w:n.w,h};
+    }
+    // A ray aimed at a rounded corner meets its quarter-circle before
+    // reaching the rectangular layout box.
+    const hit=port(box,p),radius=n.record?12:8;
+    const dx=hit.x-box.x,dy=hit.y-box.y;
+    const x=box.w/2-radius,y=box.h/2-radius;
+    if(Math.abs(dx)<=x||Math.abs(dy)<=y)return hit;
+    const len=Math.hypot(dx,dy),u=Math.abs(dx)/len,v=Math.abs(dy)/len;
+    const distance=x*u+y*v+Math.sqrt(Math.max(0,radius*radius-(x*v-y*u)**2));
+    return {x:box.x+dx*distance/len,y:box.y+dy*distance/len};
+  }
+
   // Large overviews have thousands of obstacle corners. Explore just the
   // corners of the first box on each blocked sight line. A detour can itself
   // hit a neighboring box, so queue that obstacle for the same search step.
@@ -339,7 +363,7 @@ const AtlasNetwork=(()=>{
       e.points=[...path(a,middle,boxes),...path(b,middle,boxes).reverse().slice(1)];
     }
   }
-  function routeAll(drawing,boxes=[...drawing.nodes,...frames(drawing).map(f=>f.header)],tracks=[]){
+  function routeAll(drawing,boxes=[...drawing.nodes,...frames(drawing).map(f=>f.header)],tracks=[],moving=false){
     const {edges,map}=drawing;
     const dense=edges.length+boxes.length>120;
     const length=e=>dist(map.get(e.source),map.get(e.target));
@@ -352,7 +376,7 @@ const AtlasNetwork=(()=>{
       let badge,score=Infinity;
       function tryLabel(x,y,cost){
         const box={x,y,w,h};
-        if(cost>=score||boxes.some(b=>overlaps(box,b,12)))return;
+        if(cost>=score||boxes.some(item=>overlaps(box,item,moving&&item!==a&&item!==b?5:12)))return;
         // In dense graphs, place all badges first and route around them.
         for(const [p,q] of tracks)if(crosses(p,q,box))return;
         if(dense){badge=box;score=cost;return}
@@ -363,6 +387,8 @@ const AtlasNetwork=(()=>{
         }
         badge=box;score=cost;
       }
+      // Keep the moving label on its old track while there is room.
+      if(moving)tryLabel(e.lx,e.ly,0);
       // Search near the midpoint first. A parallel or inverse edge reserves
       // its own space, without duplicating either endpoint.
       for(let step=0;step<score;step+=22){
@@ -395,7 +421,7 @@ const AtlasNetwork=(()=>{
       const {x,y}=badge;
       e.lx=x;e.ly=y;
       if(dense){boxes.push(badge);continue}
-      connect(e,a,b,boxes,pathTo);
+      connect(e,a,b,boxes,moving?detour:pathTo);
       reserve(boxes,tracks,e.tag,e);
     }
     if(dense){
@@ -406,6 +432,41 @@ const AtlasNetwork=(()=>{
         connect(e,a,b,obstacles,detour);
       }
     }
+  }
+
+  // Only routes with a changed relative bearing or length need new bends.
+  // Reserve stationary labels and lines without moving any neighboring node.
+  // Use a single routing pass per frame for the main view, minimap and export.
+  function routes(drawing){
+    const paths=new Map(),moving=[];
+    for(const e of drawing.edges){
+      const a=drawing.map.get(e.source),b=drawing.map.get(e.target);
+      const dx=a.x-a.x0,dy=a.y-a.y0,tx=b.x-b.x0,ty=b.y-b.y0;
+      if(dx!==tx||dy!==ty){
+        const copy={...e,points:null,lx:e.lx+(dx+tx)/2,ly:e.ly+(dy+ty)/2};
+        paths.set(e,copy);moving.push(copy);
+      }else if(dx||dy){
+        // Translate self-loops and pairs moved as a unit without distortion.
+        paths.set(e,{points:e.points.map(p=>({x:p.x+dx,y:p.y+dy})),lx:e.lx+dx,ly:e.ly+dy});
+      }
+    }
+    if(moving.length){
+      const boxes=[...drawing.nodes,...frames(drawing).map(f=>f.header)],tracks=[];
+      for(const e of drawing.edges){
+        const fixed=paths.get(e)||e;
+        if(fixed.points)reserve(boxes,tracks,e.tag,fixed);
+      }
+      routeAll({edges:moving,map:drawing.map},boxes,tracks,true);
+      for(const e of moving){
+        const points=e.points;
+        points[0]=perimeter(drawing.map.get(e.source),points[1]);
+        points[points.length-1]=perimeter(drawing.map.get(e.target),points.at(-2));
+      }
+    }
+    return e=>{
+      const {points,lx,ly}=paths.get(e)||e;
+      return {points:points.slice(),lx,ly};
+    };
   }
 
   // Search the original footprint, independent of which other groups are
@@ -568,5 +629,5 @@ const AtlasNetwork=(()=>{
     routeAll(drawing);
     return drawing;
   }
-  return {modes,kinds,layout,frames,subset,fold,linkCount};
+  return {modes,kinds,layout,frames,subset,fold,linkCount,routes};
 })();

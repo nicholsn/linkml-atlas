@@ -12,8 +12,8 @@ assert(film && acme, 'Generate both demo datasets with generate.py --demo');
 const files = ['vendor/cytoscape.bundled.js', 'force.js', 'network.js',
                'graph.js', 'branches.js', 'subgraph.js'];
 const source = files.map(read).join('\n;\n');
-const {project, layout, prepare, frames} = vm.compileFunction(
-  source + '\nreturn {...AtlasGraph, ...AtlasSubgraph, frames:AtlasNetwork.frames};', ['ELK']
+const {project, layout, prepare, frames, liveRoutes} = vm.compileFunction(
+  source + '\nreturn {...AtlasGraph, ...AtlasSubgraph, frames:AtlasNetwork.frames, liveRoutes:AtlasNetwork.routes};', ['ELK']
 )(require('../vendor/elk.bundled.js'));
 
 const epsilon = .01;
@@ -143,6 +143,10 @@ async function exercise(direction) {
   const loop = await run(acme, {mode:'compare', anchor:'Concept', hops:1, review});
   assert.deepEqual(loop.edges.map(e => e.id), [review.id]);
   assert.equal(loop.nodes.length, 1);
+  loop.nodes[0].x+=32;
+  const translated=liveRoutes(loop)(loop.edges[0]);
+  assert.deepEqual(translated.points,loop.edges[0].points.map(({x,y})=>({x:x+32,y})));
+  assert.equal(translated.lx,loop.edges[0].lx+32);
 
   await run(film, {expand:true}, true);
   await run(film, {mode:'compare', spacing:48}, true);
@@ -161,7 +165,43 @@ async function exercise(direction) {
   return JSON.stringify(centers(overview));
 }
 
+async function dragCredits(){
+  const s={mode:'instances',anchor:'person:mara',hops:1,direction:'AUTO',
+    predicates:['ActedIn'],flow:'both',values:true,spacing:24};
+  const drawing=await layout(project(film,s),s);
+  const actor=drawing.map.get(s.anchor),movie=drawing.map.get('movie:after-rain');
+  const original=structuredClone(routes(drawing));
+  assert.equal(drawing.edges.length,2);
+  let corner=false;
+  function onRecord(n,p){
+    // Distance from the inset rectangle to its rounded outer boundary.
+    const u=Math.max(0,Math.abs(n.x-p.x)-n.w/2+12);
+    const v=Math.max(0,Math.abs(n.y-p.y)-n.h/2+12);
+    assert(Math.abs(Math.hypot(u,v)-12)<epsilon,'Detached port on '+n.id);
+    if(u>epsilon&&v>epsilon)corner=true;
+  }
+  for(const [x,y] of [[-400,0],[0,440],[425,100],[0,-440],[400,0]]){
+    movie.x=x;movie.y=y;
+    const path=liveRoutes(drawing),pair=drawing.edges.map(path);
+    assert.notDeepEqual(pair[0].points,pair[1].points);
+    for(const [i,{points,lx,ly}] of pair.entries()){
+      onRecord(actor,points[0]);onRecord(movie,points.at(-1));
+      // The tip and tail must switch sides after crossing the other record.
+      if(!y){
+        assert.equal(Math.sign(points[0].x-actor.x),Math.sign(x));
+        assert.equal(Math.sign(points.at(-1).x-movie.x),-Math.sign(x));
+      }
+      const badge={x:lx,y:ly,...drawing.edges[i].tag},other=pair[1-i].points;
+      assert(points.some(p=>p.x===lx&&p.y===ly));
+      assert(!other.slice(1).some((p,j)=>crosses(other[j],p,badge)),'Route crossed the parallel credit');
+    }
+  }
+  assert(corner,'Expected a port on the rounded corner');
+  assert.deepEqual(routes(drawing),original,'Dragging overwrote the original layout');
+}
+
 async function main() {
+  await dragCredits();
   const variants = new Set();
   for (const direction of directions) variants.add(await exercise(direction));
   assert.equal(variants.size, directions.length, 'Two network layouts gave identical Acme positions');

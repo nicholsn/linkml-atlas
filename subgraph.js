@@ -52,16 +52,17 @@ const AtlasSubgraph=(()=>{
   }
   function visible(placed,expandable){
     const retain=(g,i)=>!g.collapsed||expandable.has(i);
-    if(!placed.groups||placed.groups.every(retain))return placed;
+    if((!placed.groups||placed.groups.every(retain))&&
+        placed.nodes.every(n=>n.x===n.x0&&n.y===n.y0))return placed;
     // Temporarily unfold the permitted groups to compute the boundary
     // links. Preserve their real, closed memberships in the opening view.
-    const groups=placed.groups.map((g,i)=>g.collapsed&&expandable.has(i)?{...g,collapsed:false}:g);
-    const route=e=>AtlasGraph.rawRoute(placed,e);
+    const groups=placed.groups?.map((g,i)=>g.collapsed&&expandable.has(i)?{...g,collapsed:false}:g);
+    const route=AtlasNetwork.routes(placed);
     const {nodes,edges,frames}=AtlasNetwork.fold({...placed,groups},route);
     // Freeze dragged attachment points too. Aggregates are already routed at
     // the final positions, so the shared file must not apply the drag twice.
     return {
-      groups:placed.groups.filter(retain),
+      groups:placed.groups?.filter(retain),
       nodes:nodes.map(n=>n.groupIndex==null?{...n,x0:n.x,y0:n.y}:summaryCard(frames[n.groupIndex])),
       edges:edges.map(e=>e.members?e:{...e,...route(e)})
     };

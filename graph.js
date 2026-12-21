@@ -454,25 +454,5 @@ const AtlasGraph = (() => {
     separateLoops(edges);
     return {nodes,edges,map};
   }
-  function rawRoute(placed,e){
-    const a=placed.map.get(e.source),b=placed.map.get(e.target);
-    const dx=a.x-a.x0,dy=a.y-a.y0,tx=b.x-b.x0,ty=b.y-b.y0;
-    const points=e.points.map((p,i)=>{
-      const t=i/(e.points.length-1);
-      return {x:p.x+dx*(1-t)+tx*t,y:p.y+dy*(1-t)+ty*t};
-    });
-    let lx=e.lx+(dx+tx)/2,ly=e.ly+(dy+ty)/2;
-    if(dx||dy||tx||ty){
-      // Reproject the label into the corresponding segment of the moved route.
-      let best=Infinity;
-      for(let j=0;j<e.points.length-1;j++){
-        const p=e.points[j],q=e.points[j+1],u=q.x-p.x,v=q.y-p.y;
-        const f=Math.max(0,Math.min(1,((e.lx-p.x)*u+(e.ly-p.y)*v)/(u*u+v*v||1)));
-        const d=Math.hypot(e.lx-p.x-u*f,e.ly-p.y-v*f);
-        if(d<best){best=d;const k=(j+f)/(e.points.length-1);lx=e.lx+dx*(1-k)+tx*k;ly=e.ly+dy*(1-k)+ty*k}
-      }
-    }
-    return {points,lx,ly};
-  }
-  return {project,branchGroups,toggleBranch,layout,dimensions,tag,short,byId,value,allClasses,rawRoute,unpack};
+  return {project,branchGroups,toggleBranch,layout,dimensions,tag,short,byId,value,allClasses,unpack};
 })();

@@ -9,9 +9,9 @@ const graphs = JSON.parse(read('demo.html').split('id="data">')[1].split('</scri
 const film = graphs.find(g => g.classes.some(c => c.id === 'Movie'));
 const acme = graphs.find(g => g.classes.some(c => c.id === 'Dataset'));
 const files = ['vendor/cytoscape.bundled.js','force.js','network.js','graph.js','subgraph.js','views.js'];
-const {project,layout,rawRoute,fold,prepare,capture,hydrate,nodeText} = vm.compileFunction(
+const {project,layout,routes,fold,prepare,capture,hydrate,nodeText} = vm.compileFunction(
   files.map(read).join('\n;\n') +
-  '\nreturn {...AtlasGraph,...AtlasViews,...AtlasSubgraph,fold:AtlasNetwork.fold};', ['ELK']
+  '\nreturn {...AtlasGraph,...AtlasViews,...AtlasSubgraph,fold:AtlasNetwork.fold,routes:AtlasNetwork.routes};', ['ELK']
 )(require('../vendor/elk.bundled.js'));
 
 async function drawing(graph, direction, settings) {
@@ -57,7 +57,7 @@ function endpoints(d) {
   for(const e of d.edges)assert(d.map.has(e.source)&&d.map.has(e.target),'Dangling link '+e.id);
 }
 function display(d) {
-  const shown=fold(d,e=>rawRoute(d,e));
+  const shown=fold(d,routes(d));
   endpoints(shown);
   return shown;
 }
