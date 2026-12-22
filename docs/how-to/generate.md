@@ -4,20 +4,34 @@ Use the Atlas command line to build a self-contained HTML file with nested impor
 
 ## Set up Atlas
 
-To work with local files without installing Python, [open them in the browser](open.md). For command-line generation, we recommend Python 3.12. This guide uses the sample schemas in the repository. On macOS or Linux, run the following in a terminal. If you already have a checkout, start in its root directory and skip the first two commands.
+Install [LinkML Atlas from PyPI](https://pypi.org/project/linkml-atlas/) with Python 3.10 or newer. If you prefer to work without installing Python, [open your files in the browser](open.md).
+
+On macOS or Linux, create and activate a virtual environment. These commands use Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it in PowerShell with `.\.venv\Scripts\Activate.ps1`. For examples split over several lines, remove the trailing backslashes and join the lines with spaces.
+
+In the active environment, install Atlas and generate a viewer from the bundled examples.
+
+```bash
+pip install linkml-atlas
+gen-atlas --demo -o demo.html
+```
+
+Open `demo.html` in a browser. The Film archive opens on **Movie**. To start with the Acme Knowledge Bundle instead, run `gen-atlas --acme -o acme.html`. Both examples work with the base installation.
+
+To use your own schema, run `gen-atlas schema.yaml -o atlas.html` with your file path. To follow the remaining examples with the same sample files, start in the root of an Atlas checkout. If you need a checkout, run these commands with Git installed.
 
 ```bash
 git clone https://github.com/nicholsn/linkml-atlas.git
 cd linkml-atlas
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-gen-atlas --help
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv`, activate it in PowerShell with `.\.venv\Scripts\Activate.ps1` and run the same install and help commands. For examples split over several lines, remove the trailing backslashes and join the lines with spaces.
-
-To use your own files without keeping a checkout, install from GitHub with `python -m pip install git+https://github.com/nicholsn/linkml-atlas.git` in an active virtual environment. Run `gen-atlas --demo -o demo.html` from any directory to try the bundled Film and Acme data. The base package includes both snapshots.
+To install the code in that checkout, use `python -m pip install .`. For an editable installation and the website tools, see [Rebuild and verify the examples](reproduce.md).
 
 ## Build from a schema and its imports
 

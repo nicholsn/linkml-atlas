@@ -15,12 +15,14 @@ You can also [open the same dependency view](https://www.nolan-nichols.com/linkm
 
 ## Read a local Markdown bundle
 
-Install the optional `lokf` extra in the same environment as Atlas. This adds the LOKF 0.12.0 parser. From the Atlas checkout root, run the following.
+Install Atlas with the optional `lokf` extra in your [active virtual environment](generate.md#set-up-atlas). This adds the LOKF 0.12.0 parser.
 
 ```bash
-python -m pip install '.[lokf]'
+pip install 'linkml-atlas[lokf]'
 gen-atlas-lokf --help
 ```
+
+For an editable installation from an Atlas checkout, use `python -m pip install -e '.[lokf]'` at the repository root.
 
 To try the Acme import, get the original Markdown files from [LOKF v0.12.0](https://github.com/nicholsn/lokf/tree/v0.12.0). If you already have that release, set `LOKF` to its directory and skip the clone.
 

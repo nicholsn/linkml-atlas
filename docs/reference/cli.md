@@ -4,7 +4,7 @@ The standalone Atlas generator creates a self-contained viewer and an optional J
 
 ## Usage
 
-After [installing Atlas](../how-to/generate.md#set-up-atlas), run `gen-atlas` from any directory in the active environment. The module command `python -m linkml_atlas` accepts the same arguments.
+Install with `pip install linkml-atlas` in an [active virtual environment](../how-to/generate.md#set-up-atlas). Run `gen-atlas` from any directory. The module command `python -m linkml_atlas` accepts the same arguments.
 
 ```text
 gen-atlas SCHEMA [options] -o OUTPUT.html
@@ -90,7 +90,7 @@ The method reports model warnings through Python’s `warnings` module and retur
 
 ## LOKF importer
 
-Importing Markdown requires the optional `lokf` extra. Use `gen-atlas-lokf` or `python -m linkml_atlas.import_lokf`. Both `gen-atlas --demo` and `gen-atlas --acme` work with the base installation. See [Load a LOKF directory](../how-to/lokf.md).
+Install the optional Markdown importer with `pip install 'linkml-atlas[lokf]'`. Use `gen-atlas-lokf` or `python -m linkml_atlas.import_lokf`. Both `gen-atlas --demo` and `gen-atlas --acme` work with the base installation. See [Load a LOKF directory](../how-to/lokf.md).
 
 ```text
 gen-atlas-lokf BUNDLE -o RECORDS.json [--links LINKS.json]
