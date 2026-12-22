@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 import yaml
 from linkml_runtime import SchemaView
+from linkml_runtime.utils.formatutils import remove_empty_items
 
 from .profiles import load_profile
 
@@ -131,15 +132,15 @@ class _Schema:
 
     def _scalar_choice(self, slot, field):
         """A linkml:Any wrapper over only scalar ranges is not a reference."""
-        from linkml_runtime.dumpers import json_dumper
-
         if (slot.any_of and slot.exactly_one_of) or slot.all_of or slot.none_of or slot.range_expression:
             return
         base = self.view.get_class(field["range"])
         if not base or not base.class_uri or self.view.expand_curie(base.class_uri) != "https://w3id.org/linkml/Any":
             return
         op = "any_of" if slot.any_of else "exactly_one_of"
-        choices = [json_dumper.to_dict(branch) for branch in getattr(slot, op)]
+        # Use LinkML's field cleanup directly. Importing its dumpers also loads
+        # native RDF bindings that are unavailable in the browser.
+        choices = [remove_empty_items(branch, hide_protected_keys=True) for branch in getattr(slot, op)]
         scalars = self.view.all_types().keys() | self.view.all_enums().keys()
         classes = self.view.all_classes()
         if any(set(branch) != {"range"} or branch["range"] not in scalars or branch["range"] in classes
