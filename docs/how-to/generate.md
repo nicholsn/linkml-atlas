@@ -4,7 +4,7 @@ Use the Atlas command line to build a self-contained HTML file with nested impor
 
 ## Set up Atlas
 
-Install [LinkML Atlas 0.1.0](https://github.com/nicholsn/linkml-atlas/releases/tag/v0.1.0) with Python 3.10 or newer. If you prefer to work without installing Python, [open your files in the browser](open.md).
+Install [LinkML Atlas from PyPI](https://pypi.org/project/linkml-atlas/) with Python 3.10 or newer. If you prefer to work without installing Python, [open your files in the browser](open.md).
 
 On macOS or Linux, create and activate a virtual environment. These commands use Python 3.12.
 
@@ -18,7 +18,7 @@ On Windows, create the environment with `py -3.12 -m venv .venv` and activate it
 In the active environment, install Atlas and generate a viewer from the bundled examples.
 
 ```bash
-pip install https://github.com/nicholsn/linkml-atlas/releases/download/v0.1.0/linkml_atlas-0.1.0-py3-none-any.whl
+pip install linkml-atlas
 gen-atlas --demo -o demo.html
 ```
 

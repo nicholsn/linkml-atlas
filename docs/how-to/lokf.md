@@ -18,7 +18,7 @@ You can also [open the same dependency view](https://www.nolan-nichols.com/linkm
 Install Atlas with the optional `lokf` extra in your [active virtual environment](generate.md#set-up-atlas). This adds the LOKF 0.12.0 parser.
 
 ```bash
-pip install 'linkml-atlas[lokf] @ https://github.com/nicholsn/linkml-atlas/releases/download/v0.1.0/linkml_atlas-0.1.0-py3-none-any.whl'
+pip install 'linkml-atlas[lokf]'
 gen-atlas-lokf --help
 ```
 

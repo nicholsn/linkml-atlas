@@ -8,16 +8,16 @@ LinkML Atlas generates self-contained, interactive HTML for LinkML schemas and i
 
 ### Install the generator
 
-Install the [0.1.0 release](https://github.com/nicholsn/linkml-atlas/releases/tag/v0.1.0) in a [virtual environment](https://www.nolan-nichols.com/linkml-atlas/guide/how-to/generate/#set-up-atlas) with Python 3.10 or newer.
+Install [LinkML Atlas from PyPI](https://pypi.org/project/linkml-atlas/) in a [virtual environment](https://www.nolan-nichols.com/linkml-atlas/guide/how-to/generate/#set-up-atlas) with Python 3.10 or newer.
 
 ```bash
-pip install https://github.com/nicholsn/linkml-atlas/releases/download/v0.1.0/linkml_atlas-0.1.0-py3-none-any.whl
+pip install linkml-atlas
 gen-atlas --demo -o demo.html
 ```
 
 Open `demo.html` in a browser. Select **Movie** to inspect its fields, [browse class and slot trees alongside the graph](https://www.nolan-nichols.com/linkml-atlas/guide/how-to/trees/#keep-the-tree-and-graph-in-sync) or switch to **Instances** to explore the cast of *After Rain*.
 
-Both `--demo` and `--acme` use bundled snapshots. To import Markdown, [install the optional LOKF parser](https://www.nolan-nichols.com/linkml-atlas/guide/how-to/lokf/).
+Both `--demo` and `--acme` use bundled snapshots. Install the optional parser with `pip install 'linkml-atlas[lokf]'` to [import a LOKF directory](https://www.nolan-nichols.com/linkml-atlas/guide/how-to/lokf/) from Markdown.
 
 ### Use your own files
 
